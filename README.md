@@ -52,3 +52,7 @@ hb build --product-name qemu-arm64-linux-full \
   --skip-partlist-check=true --deps-guard=false \
   --ninja-args=-j20 --gn-args 'linux_kernel_version="linux-5.10"'
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 fellow99
