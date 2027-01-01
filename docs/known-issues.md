@@ -17,9 +17,7 @@ These are known non-blocking issues/limitations after the Phase 2-4 refactor.
 5. **Mesa prerequisites**: `scripts/build_mesa.sh` uses `meson==1.3.2` and `mako`; the script
    installs them with `pip --user` if missing. Softpipe under TCG is slow (~40-60s for first
    ArkWeb frame).
-6. **Legacy product naming**: no `pci-`/`pci_`/`com.pci`/`pci_th_` assets remain in the
-   product; `zz_` is the local overlay namespace. Hardware PCI bus kernel messages are
-   unrelated and untouched.
+6. **Legacy product naming**: `zz_` is the local overlay namespace.
 7. **AOSP/OpenHarmony `WEB_SUPPORTED` adaptation**: patch `0016-base-web-webview.patch`
    carries the existing ArkWeb/webview ABI/header adaptation. It is isolated in patch form
    for future upstream cleanup.

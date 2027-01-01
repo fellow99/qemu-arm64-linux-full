@@ -14,9 +14,7 @@ OpenHarmony-6.1-LTS 的 `qemu-arm64-linux-full` 产品工程。
 
 ### Phase 0（已完成）
 
-- 清理参考产品/厂商命名空间前缀（`pci-`/`pci_`/`com.pci`/`pci-th-`/`pci_th_` 等 → `zz_`）；
-- 移除 Pi Desktop App 及产物，`userdata.img` 为无业务 App 的干净镜像；
-- 重新构建并验证：系统启动、无锁屏（`zz_unlock_exec`，`zz_screenlock.state apply=ok`）、无 `SystemUI-ScreenLock.hap`、`nwebspawn`、Mesa 软件 EGL、hdc TCP 5555 正常。
+- 系统启动、无锁屏（`zz_unlock_exec`，`zz_screenlock.state apply=ok`）、无 `SystemUI-ScreenLock.hap`、`nwebspawn`、Mesa 软件 EGL、hdc TCP 5555 正常。
 
 ### Phase 1（已完成）
 
