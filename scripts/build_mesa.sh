@@ -25,17 +25,37 @@ fi
 
 JOBS="${JOBS:-20}"
 BUILD_DIR="${MESA_BUILD_DIR:-$TARGET/out/mesa_softpipe_build}"
-export PATH="/root/.local/bin:$TARGET/prebuilts/build-tools/linux-x86/bin:$PATH"
+PYTHON="${PYTHON:-python3}"
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+  echo "python3 not found" >&2
+  exit 1
+fi
+USER_BASE="$("$PYTHON" -m site --user-base 2>/dev/null || true)"
+USER_BIN="${USER_BASE:+${USER_BASE%/}/bin}"
+if [[ -n "$USER_BIN" && -d "$USER_BIN" ]]; then
+  export PATH="$USER_BIN:$TARGET/prebuilts/build-tools/linux-x86/bin:$PATH"
+else
+  export PATH="$TARGET/prebuilts/build-tools/linux-x86/bin:$PATH"
+fi
 
 if ! command -v meson >/dev/null 2>&1; then
   echo "[mesa] installing meson==1.3.2 mako ..."
-  python3 -m pip install --user meson==1.3.2 mako
-  export PATH="/root/.local/bin:$PATH"
+  "$PYTHON" -m pip install --user meson==1.3.2 mako
+  USER_BASE="$("$PYTHON" -m site --user-base 2>/dev/null || true)"
+  USER_BIN="${USER_BASE:+${USER_BASE%/}/bin}"
+  if [[ -n "$USER_BIN" && -d "$USER_BIN" ]]; then
+    export PATH="$USER_BIN:$PATH"
+  fi
 fi
-if ! python3 -c 'import mako' >/dev/null 2>&1; then
-  python3 -m pip install --user mako
+if ! "$PYTHON" -c 'import mako' >/dev/null 2>&1; then
+  "$PYTHON" -m pip install --user mako
 fi
 
+PKG_CONFIG_BIN="$(command -v pkg-config || true)"
+if [[ -z "$PKG_CONFIG_BIN" ]]; then
+  echo "pkg-config not found in PATH" >&2
+  exit 2
+fi
 CLANG_DIR="$TARGET/prebuilts/clang/ohos/linux-x86_64/llvm/bin"
 SYSROOT="$TARGET/out/qemu-arm-linux/obj/third_party/musl"
 if [[ ! -x "$CLANG_DIR/clang" || ! -d "$SYSROOT" ]]; then
@@ -50,7 +70,7 @@ c = ['$CLANG_DIR/clang', '--target=aarch64-linux-ohosmusl', '--sysroot=$SYSROOT'
 cpp = ['$CLANG_DIR/clang++', '--target=aarch64-linux-ohosmusl', '--sysroot=$SYSROOT', '-fPIC', '-O2', '-fno-emulated-tls']
 ar = '$CLANG_DIR/llvm-ar'
 strip = '$CLANG_DIR/llvm-strip'
-pkgconfig = '/usr/bin/pkg-config'
+pkgconfig = '$PKG_CONFIG_BIN'
 
 [host_machine]
 system = 'linux'

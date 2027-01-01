@@ -1,11 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # qemu-arm64-linux-full launcher
 set -u
 
 elf_file="out/qemu-arm-linux/packages/phone/images"
-log_file="/home/openharmony/qemu_full_boot.log"
+log_file="${QEMU_FULL_LOG:-$(pwd)/qemu_full_boot.log}"
 vnc_display="127.0.0.1:1"
-monitor_sock="/tmp/qemu_full_monitor.sock"
+monitor_sock="${TMPDIR:-/tmp}/qemu_full_monitor.sock"
 
 while [ $# -ne 0 ]; do
   case "$1" in

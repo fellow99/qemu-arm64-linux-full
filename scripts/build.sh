@@ -5,6 +5,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CALLER_PWD="$(pwd)"
 TARGET="${1:-}"
 if [[ -z "$TARGET" || ! -d "$TARGET" ]]; then
   echo "usage: $0 <OpenHarmony-6.1-LTS-DIR> [extra hb args...]" >&2
@@ -21,20 +22,46 @@ fi
 
 JOBS="${JOBS:-20}"
 CORE_RANGE="${CORE_RANGE:-0-19}"
+
+resolve_caller_path() {
+  local p="$1"
+  case "$p" in
+    /*|[A-Za-z]:[\\/]*) printf '%s\n' "$p" ;;
+    *) printf '%s\n' "$CALLER_PWD/$p" ;;
+  esac
+}
+if [[ -n "${COPY_TO:-}" ]]; then
+  COPY_TO="$(resolve_caller_path "$COPY_TO")"
+fi
+if [[ -n "${BUILD_LOG:-}" ]]; then
+  BUILD_LOG="$(resolve_caller_path "$BUILD_LOG")"
+fi
+if [[ -n "${NINJA_LOG:-}" ]]; then
+  NINJA_LOG="$(resolve_caller_path "$NINJA_LOG")"
+fi
 HB_LOG="${BUILD_LOG:-$TARGET/out/qemu_arm64_full_hb.log}"
 NINJA_LOG="${NINJA_LOG:-$TARGET/out/qemu_arm64_full_ninja.log}"
 mkdir -p "$TARGET/out"
 
-PY="/home/openharmony/prebuilts/python/linux-x86/3.11.4/bin/python3"
-if [[ ! -x "$PY" && -x "$TARGET/prebuilts/python/linux-x86/3.11.4/bin/python3" ]]; then
-  PY="$TARGET/prebuilts/python/linux-x86/3.11.4/bin/python3"
-elif [[ ! -x "$PY" ]]; then
-  PY="$(command -v python3)"
+PY="$TARGET/prebuilts/python/linux-x86/3.11.4/bin/python3"
+if [[ ! -x "$PY" ]]; then
+  PY="$(command -v python3 || true)"
+fi
+if [[ -z "$PY" || ! -x "$PY" ]]; then
+  echo "python3 not found in target prebuilts or PATH" >&2
+  exit 1
 fi
 export PATH="$TARGET/prebuilts/python/linux-x86/3.11.4/bin:$TARGET/prebuilts/build-tools/linux-x86/bin:$PATH"
 export HB_REUSE_SUBSYSTEM_SCAN=1
-export USE_CCACHE="${USE_CCACHE:-1}"
-export CCACHE_EXEC="${CCACHE_EXEC:-/usr/bin/ccache}"
+if [[ -n "${CCACHE_EXEC:-}" ]]; then
+  export CCACHE_EXEC
+  export USE_CCACHE="${USE_CCACHE:-1}"
+elif command -v ccache >/dev/null 2>&1; then
+  export CCACHE_EXEC="$(command -v ccache)"
+  export USE_CCACHE="${USE_CCACHE:-1}"
+else
+  export USE_CCACHE="${USE_CCACHE:-0}"
+fi
 
 cd "$TARGET"
 echo "[build] hb preloader + gn gen ..."

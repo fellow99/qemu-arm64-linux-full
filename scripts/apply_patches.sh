@@ -27,9 +27,9 @@ while IFS= read -r patch; do
     exit 1
   fi
   if [[ "$MODE" == "--check" ]]; then
-    git -C "$TARGET" apply --check "${APPLY_ARGS[@]}" "$file"
+    git -C "$TARGET" -c core.filemode=false apply --check "${APPLY_ARGS[@]}" "$file"
   else
-    git -C "$TARGET" apply "${APPLY_ARGS[@]}" "$file"
+    git -C "$TARGET" -c core.filemode=false apply "${APPLY_ARGS[@]}" "$file"
   fi
   count=$((count + 1))
 done < "$SERIES"

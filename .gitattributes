@@ -8,4 +8,3 @@
 *.hcs text eol=lf
 *.md text eol=lf
 *.txt text eol=lf
-*.ps1 text eol=crlf

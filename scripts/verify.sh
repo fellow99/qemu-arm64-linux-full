@@ -1,16 +1,31 @@
 #!/usr/bin/env bash
 # Verify a running qemu-arm64-linux-full QEMU instance through hdc.
 # Usage: scripts/verify.sh
-# Env: HDC_BIN=<hdc executable> (default: Workspace command-line-tools hdc)
+# Env: HDC_BIN=<hdc executable> (default: hdc/hdc.exe from PATH, or workspace command-line-tools)
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HDC="${HDC_BIN:-/d/oh-workspace/command-line-tools-26/sdk/default/openharmony/toolchains/hdc.exe}"
-if [[ ! -x "$HDC" ]]; then
-  HDC="$(command -v hdc || true)"
+HDC="${HDC_BIN:-}"
+if [[ -z "$HDC" ]]; then
+  for candidate in hdc hdc.exe; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      HDC="$(command -v "$candidate")"
+      break
+    fi
+  done
+fi
+if [[ -z "$HDC" ]]; then
+  for candidate in \
+    "$ROOT"/../command-line-tools*/sdk/default/openharmony/toolchains/hdc.exe \
+    "$ROOT"/../command-line-tools*/sdk/default/openharmony/toolchains/hdc; do
+    if [[ -x "$candidate" ]]; then
+      HDC="$candidate"
+      break
+    fi
+  done
 fi
 if [[ -z "$HDC" || ! -x "$HDC" ]]; then
-  echo "hdc not found; set HDC_BIN" >&2
+  echo "hdc not found; set HDC_BIN or add hdc/hdc.exe to PATH" >&2
   exit 2
 fi
 export MSYS_NO_PATHCONV=1
