@@ -65,7 +65,7 @@ Highlights:
 
 ## Image artifacts (outside repo)
 
-Directory: `D:\oh-workspace\qemu-arm64-linux-full-images\images\`
+Directory: `images/` (repo-relative, gitignored; moved from the external staging directory on 2027-01-01)
 
 ```text
 8f20702cc9aa219c716d8744dcc71ed9c062742b5b8569fd23d15d168f2c2382  Image

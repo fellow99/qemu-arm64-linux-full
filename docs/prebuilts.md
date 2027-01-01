@@ -18,8 +18,8 @@ corresponding prebuilts and regenerates this checksum file:
 
 ```bash
 # inside the Docker build container (or any environment with the OHOS toolchain/prebuilts)
-scripts/build_mesa.sh /path/to/OpenHarmony-6.1-LTS
-scripts/build_stubs.sh /path/to/OpenHarmony-6.1-LTS
+scripts/build_mesa.sh ../OpenHarmony-6.1-LTS
+scripts/build_stubs.sh ../OpenHarmony-6.1-LTS
 ```
 
 Build prerequisites for Mesa: Python 3, `meson==1.3.2`, `mako`, and a product build tree
