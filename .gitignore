@@ -1,0 +1,24 @@
+# Build artifacts / generated images
+/images/
+/images_prev/
+/out/
+/artifacts/
+*.img
+*.bin
+*.ppm
+*.pid
+
+# Runtime logs / screenshots
+/logs/
+*.log
+
+# Business app packages (installed separately, not part of system product)
+*.hap
+
+# Local editor / OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

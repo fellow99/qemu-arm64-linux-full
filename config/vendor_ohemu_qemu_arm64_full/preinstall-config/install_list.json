@@ -1,0 +1,44 @@
+{
+  "install_list": [
+    {
+      "app_dir": "/system/app/com.ohos.launcher",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.systemui",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.settings",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.settingsdata",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.screenshot",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.note",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.spooler",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.security.privacycenter",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.updateapp",
+      "removable": false
+    },
+    {
+      "app_dir": "/system/app/com.ohos.calendardata",
+      "removable": false
+    }
+  ]
+}

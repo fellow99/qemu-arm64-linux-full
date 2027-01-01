@@ -1,0 +1,13 @@
+{
+  "parts": {
+    "product_qemu-arm64-linux-full": {
+      "module_list": [
+        "//vendor/ohemu/qemu_arm64_full/default_app_config:default_app_config",
+        "//vendor/ohemu/qemu_arm64_full/preinstall-config:preinstall-config",
+        "//vendor/ohemu/qemu_arm64_full/hdf_config/uhdf:hdf_config",
+        "//vendor/ohemu/qemu_arm64_full/window_config:window_config"
+      ]
+    }
+  },
+  "subsystem": "product_qemu-arm64-linux-full"
+}

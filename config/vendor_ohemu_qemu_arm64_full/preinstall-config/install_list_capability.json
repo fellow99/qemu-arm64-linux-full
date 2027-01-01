@@ -1,0 +1,37 @@
+{
+  "install_list": [
+    {
+      "bundleName": "com.ohos.systemui",
+      "singleton": true,
+      "keepAlive": true,
+      "runningResourcesApply": false,
+      "app_signature": [
+        "8E93863FC32EE238060BF69A9B37E2608FFFB21F93C862DD511CBAC9F30024B5"
+      ],
+      "associatedWakeUp": false,
+      "allowAppUsePrivilegeExtension": true
+    },
+    {
+      "bundleName": "com.ohos.launcher",
+      "app_signature": [
+        "8E93863FC32EE238060BF69A9B37E2608FFFB21F93C862DD511CBAC9F30024B5"
+      ],
+      "allowAppUsePrivilegeExtension": true,
+      "allowAppRunWhenDeviceFirstLocked": true
+    },
+    {
+      "bundleName": "com.ohos.settingsdata",
+      "app_signature": [
+        "8E93863FC32EE238060BF69A9B37E2608FFFB21F93C862DD511CBAC9F30024B5"
+      ],
+      "allowCommonEvent": [
+        "usual.event.USER_ADDED",
+        "usual.event.USER_REMOVED"
+      ],
+      "singleton": true,
+      "keepAlive": true,
+      "allowAppUsePrivilegeExtension": true,
+      "allowAppDesktopIconHide": true
+    }
+  ]
+}

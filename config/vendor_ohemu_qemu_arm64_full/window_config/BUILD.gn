@@ -1,0 +1,22 @@
+import("//build/ohos.gni")
+
+ohos_prebuilt_etc("window_manager_config") {
+  source = "window_manager_config.xml"
+  install_enable = true
+  relative_install_dir = "window/resources"
+  part_name = "product_qemu-arm64-linux-full"
+}
+
+ohos_prebuilt_etc("display_manager_config") {
+  source = "display_manager_config.xml"
+  install_enable = true
+  relative_install_dir = "window/resources"
+  part_name = "product_qemu-arm64-linux-full"
+}
+
+group("window_config") {
+  deps = [
+    ":display_manager_config",
+    ":window_manager_config",
+  ]
+}

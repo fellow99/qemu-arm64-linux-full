@@ -1,0 +1,30 @@
+import("//build/ohos.gni")
+import("//drivers/hdf_core/adapter/uhdf2/hcs/hcs.gni")
+
+hdf_hcb("hdf_default.hcb") {
+  source = "./hdf.hcs"
+  part_name = "product_qemu-arm64-linux-full"
+  subsystem_name = "product_qemu-arm64-linux-full"
+}
+
+hdf_cfg("hdf_devhost.cfg") {
+  source = "./hdf.hcs"
+  part_name = "product_qemu-arm64-linux-full"
+  subsystem_name = "product_qemu-arm64-linux-full"
+}
+
+ohos_prebuilt_etc("hdf_peripheral.cfg") {
+  source = "hdf_peripheral.cfg"
+  relative_install_dir = "init"
+  install_images = [ chipset_base_dir ]
+  subsystem_name = "product_qemu-arm64-linux-full"
+  part_name = "product_qemu-arm64-linux-full"
+}
+
+group("hdf_config") {
+  deps = [
+    ":hdf_default.hcb",
+    ":hdf_devhost.cfg",
+    ":hdf_peripheral.cfg",
+  ]
+}
