@@ -1,8 +1,11 @@
+param(
+  [string]$ImagesDir = 'D:\oh-workspace\qemu-arm64-linux-full-images\images'
+)
 Get-Process qemu-system-aarch64 -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 1
 $ErrorActionPreference = 'Stop'
-$qemu = 'C:\Program Files\qemu\qemu-system-aarch64.exe'
-$img = 'D:\oh-workspace\qemu-arm64-linux-full\images'
+$qemu = if ($env:QEMU_SYSTEM_AARCH64) { $env:QEMU_SYSTEM_AARCH64 } else { 'C:\Program Files\qemu\qemu-system-aarch64.exe' }
+$img = $ImagesDir
 $argv = @(
   '-M','virt',
   '-smp','4',

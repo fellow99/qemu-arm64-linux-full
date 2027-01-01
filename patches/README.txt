@@ -41,3 +41,4 @@
 0041-third_party-pcre2.patch	third_party/pcre2	1 files
 0042-third_party-toybox.patch	third_party/toybox	1 files
 0013b-base-startup-appspawn-nwebspawn.patch	base/startup/appspawn	1 files
+0020b-drivers-peripheral-display-composer.patch	drivers/peripheral/display	1 files

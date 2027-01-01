@@ -1,0 +1,286 @@
+import("//build/ohos.gni")
+
+# qemu-arm64-linux-full product prebuilt assets.
+# These targets replace the old post-build debugfs injection step.
+
+template("qemu_prebuilt_lib") {
+  ohos_prebuilt_shared_library(target_name) {
+    source = invoker.source
+    if (defined(invoker.output)) {
+      output = invoker.output
+    }
+    module_install_dir = invoker.install_dir
+    if (defined(invoker.image)) {
+      install_images = [ invoker.image ]
+    }
+    part_name = "product_qemu-arm64-linux-full"
+    subsystem_name = "product_qemu-arm64-linux-full"
+  }
+}
+
+template("qemu_prebuilt_etc") {
+  ohos_prebuilt_etc(target_name) {
+    source = invoker.source
+    relative_install_dir = invoker.relative_install_dir
+    part_name = "product_qemu-arm64-linux-full"
+    subsystem_name = "product_qemu-arm64-linux-full"
+  }
+}
+
+group("mesa_libs") {
+  deps = [
+    ":mesa_libEGL_impl",
+    ":mesa_libgallium_25_0_1",
+    ":mesa_libGLESv1_impl",
+    ":mesa_libGLESv2_impl",
+    ":mesa_libGLESv3_impl",
+  ]
+}
+
+qemu_prebuilt_lib("mesa_libEGL_impl") {
+  source = "prebuilts/mesa/libEGL_impl.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("mesa_libgallium_25_0_1") {
+  source = "prebuilts/mesa/libgallium-25.0.1.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("mesa_libGLESv1_impl") {
+  source = "prebuilts/mesa/libGLESv1_impl.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("mesa_libGLESv2_impl") {
+  source = "prebuilts/mesa/libGLESv2_impl.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("mesa_libGLESv3_impl") {
+  source = "prebuilts/mesa/libGLESv3_impl.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+group("sdk_libs") {
+  deps = [
+    ":sdk_libavplayer",
+    ":sdk_libnative_avscreen_capture",
+    ":sdk_libnative_drm",
+    ":sdk_libnative_media_acodec",
+    ":sdk_libnative_media_avcencinfo",
+    ":sdk_libnative_media_codecbase",
+    ":sdk_libnative_media_core",
+    ":sdk_libnative_media_vdec",
+    ":sdk_libnative_media_venc",
+    ":sdk_libohaudio",
+    ":sdk_libohavsession",
+    ":sdk_libtelephony_data",
+    ":sdk_libtelephony_radio",
+  ]
+}
+
+qemu_prebuilt_lib("sdk_libavplayer") {
+  source = "prebuilts/sdk_libs/libavplayer.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_avscreen_capture") {
+  source = "prebuilts/sdk_libs/libnative_avscreen_capture.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_drm") {
+  source = "prebuilts/sdk_libs/libnative_drm.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_media_acodec") {
+  source = "prebuilts/sdk_libs/libnative_media_acodec.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_media_avcencinfo") {
+  source = "prebuilts/sdk_libs/libnative_media_avcencinfo.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_media_codecbase") {
+  source = "prebuilts/sdk_libs/libnative_media_codecbase.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_media_core") {
+  source = "prebuilts/sdk_libs/libnative_media_core.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_media_vdec") {
+  source = "prebuilts/sdk_libs/libnative_media_vdec.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libnative_media_venc") {
+  source = "prebuilts/sdk_libs/libnative_media_venc.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libohaudio") {
+  source = "prebuilts/sdk_libs/libohaudio.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libohavsession") {
+  source = "prebuilts/sdk_libs/libohavsession.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libtelephony_data") {
+  source = "prebuilts/sdk_libs/libtelephony_data.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+qemu_prebuilt_lib("sdk_libtelephony_radio") {
+  source = "prebuilts/sdk_libs/libtelephony_radio.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+group("napi_stubs") {
+  deps = [
+    ":napi_audio",
+    ":napi_media",
+    ":napi_observer",
+    ":napi_radio",
+    ":napi_sim",
+    ":napi_controller",
+    ":napi_wallpaper",
+  ]
+}
+
+qemu_prebuilt_lib("napi_audio") {
+  source = "prebuilts/napi_stubs/stub_audio.z.so"
+  output = "libaudio.z.so"
+  install_dir = "lib64/module/multimedia"
+  image = "system"
+}
+
+qemu_prebuilt_lib("napi_media") {
+  source = "prebuilts/napi_stubs/stub_media.z.so"
+  output = "libmedia.z.so"
+  install_dir = "lib64/module/multimedia"
+  image = "system"
+}
+
+qemu_prebuilt_lib("napi_observer") {
+  source = "prebuilts/napi_stubs/stub_observer.z.so"
+  output = "libobserver.z.so"
+  install_dir = "lib64/module/telephony"
+  image = "system"
+}
+
+qemu_prebuilt_lib("napi_radio") {
+  source = "prebuilts/napi_stubs/stub_radio.z.so"
+  output = "libradio.z.so"
+  install_dir = "lib64/module/telephony"
+  image = "system"
+}
+
+qemu_prebuilt_lib("napi_sim") {
+  source = "prebuilts/napi_stubs/stub_sim.z.so"
+  output = "libsim.z.so"
+  install_dir = "lib64/module/telephony"
+  image = "system"
+}
+
+qemu_prebuilt_lib("napi_controller") {
+  source = "prebuilts/napi_stubs/stub_controller.z.so"
+  output = "libcontroller.z.so"
+  install_dir = "lib64/module/nfc"
+  image = "system"
+}
+
+qemu_prebuilt_lib("napi_wallpaper") {
+  source = "prebuilts/napi_stubs/stub_wallpaper.z.so"
+  output = "libwallpaper.z.so"
+  install_dir = "lib64/module"
+  image = "system"
+}
+
+qemu_prebuilt_lib("libuv") {
+  source = "prebuilts/libuv/libuv.so"
+  install_dir = "lib64"
+  image = "system"
+}
+
+group("libuv_lib") {
+  deps = [ ":libuv" ]
+}
+
+qemu_prebuilt_lib("fake_display_composer_vdi") {
+  source = "prebuilts/fake_vdi/fake_vdi.z.so"
+  output = "libdisplay_composer_vdi_impl_default.z.so"
+  install_dir = "lib64"
+  image = "vendor"
+}
+
+group("fake_vdi") {
+  deps = [ ":fake_display_composer_vdi" ]
+}
+
+group("product_etc") {
+  deps = [
+    ":zz_unlock_exec_sh",
+    ":zz_unlock_exec_cfg",
+    ":zz_dbg_cfg",
+    ":zz_dev_para",
+  ]
+}
+
+qemu_prebuilt_etc("zz_unlock_exec_sh") {
+  source = "etc/zz/zz_unlock_exec.sh"
+  relative_install_dir = "zz"
+}
+
+qemu_prebuilt_etc("zz_unlock_exec_cfg") {
+  source = "init/zz_unlock_exec.cfg"
+  relative_install_dir = "init"
+}
+
+qemu_prebuilt_etc("zz_dbg_cfg") {
+  source = "init/zz_dbg.cfg"
+  relative_install_dir = "init"
+}
+
+qemu_prebuilt_etc("zz_dev_para") {
+  source = "etc/param/zz_dev.para"
+  relative_install_dir = "param"
+}
+
+group("product_assets") {
+  deps = [
+    ":mesa_libs",
+    ":sdk_libs",
+    ":napi_stubs",
+    ":libuv_lib",
+    ":fake_vdi",
+    ":product_etc",
+  ]
+}

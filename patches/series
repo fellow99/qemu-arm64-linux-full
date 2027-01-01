@@ -19,6 +19,7 @@
 0018-developtools-hdc.patch
 0019-device-qemu.patch
 0020-drivers-peripheral.patch
+0020b-drivers-peripheral-display-composer.patch
 0021-foundation-ability-ability_runtime.patch
 0022-foundation-ability-dmsfwk.patch
 0023-foundation-arkui-ace_engine.patch

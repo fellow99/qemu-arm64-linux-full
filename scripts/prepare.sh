@@ -11,8 +11,8 @@ if [[ -z "$TARGET" || ! -d "$TARGET" ]]; then
   exit 2
 fi
 TARGET="$(cd "$TARGET" && pwd)"
-if [[ ! -x "$TARGET/build.sh" && ! -f "$TARGET/build.sh" ]]; then
-  echo "not an OpenHarmony source tree: $TARGET/build.sh missing" >&2
+if [[ ! -f "$TARGET/build.sh" || ! -d "$TARGET/build/hb" ]]; then
+  echo "not an OpenHarmony source tree: $TARGET/build.sh or build/hb missing" >&2
   exit 2
 fi
 
@@ -23,16 +23,32 @@ if [[ ! -d "$PRODUCT_SRC" ]]; then
   exit 2
 fi
 
+echo "[prepare] verifying prebuilt checksums ..."
+if [[ ! -f "$PRODUCT_SRC/prebuilts/SHA256SUMS" ]]; then
+  echo "missing $PRODUCT_SRC/prebuilts/SHA256SUMS" >&2
+  exit 1
+fi
+(cd "$PRODUCT_SRC/prebuilts" && sha256sum -c SHA256SUMS)
+
 if [[ -e "$PRODUCT_DST" && "$FORCE" != "--force" ]]; then
   echo "product dir already exists: $PRODUCT_DST (use --force to overwrite)" >&2
   exit 1
 fi
+
+echo "[prepare] checking patch series (dry-run) ..."
+"$ROOT/scripts/apply_patches.sh" "$TARGET" --check
+
 if [[ -e "$PRODUCT_DST" ]]; then
   rm -rf "$PRODUCT_DST"
 fi
 mkdir -p "$TARGET/vendor/ohemu"
 cp -a "$PRODUCT_SRC" "$PRODUCT_DST"
-echo "product copied: $PRODUCT_DST"
+# Keep the executable bit on the runtime shell helper regardless of checkout mode.
+chmod 0755 "$PRODUCT_DST/etc/zz/zz_unlock_exec.sh"
+echo "[prepare] product copied: $PRODUCT_DST"
 
 "$ROOT/scripts/apply_patches.sh" "$TARGET"
-echo "prepare complete. next: run ./build.sh --product-name qemu-arm64-linux-full ... in $TARGET"
+
+grep -q 'product_assets' "$PRODUCT_DST/ohos.build"
+grep -q '"start-mode" : "boot"' "$TARGET/base/startup/appspawn/nwebspawn.cfg"
+echo "[prepare] complete. next: scripts/build.sh $TARGET"
