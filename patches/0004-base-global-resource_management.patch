@@ -1,0 +1,54 @@
+diff --git a/base/global/resource_management/frameworks/resmgr/src/hap_parser_v1.cpp b/base/global/resource_management/frameworks/resmgr/src/hap_parser_v1.cpp
+index b3d9c97..a992431 100644
+--- a/base/global/resource_management/frameworks/resmgr/src/hap_parser_v1.cpp
++++ b/base/global/resource_management/frameworks/resmgr/src/hap_parser_v1.cpp
+@@ -251,9 +251,13 @@ bool HapParserV1::SkipParseItem(const std::shared_ptr<ResKey> &key, bool &match)
+         return false;
+     }
+ 
++#ifdef SUPPORT_GRAPHICS
+     if (!key->resConfig_->GetLocaleInfo()) {
+         return isUpdate_;
+     }
++#else
++    (void)isUpdate_;
++#endif
+ 
+     if (defaultConfig_ != nullptr && defaultConfig_->MatchLocal(*key->resConfig_)) {
+         return false;
+diff --git a/base/global/resource_management/frameworks/resmgr/src/native_resource_manager.cpp b/base/global/resource_management/frameworks/resmgr/src/native_resource_manager.cpp
+index 1ab5b7f..ecc1210 100644
+--- a/base/global/resource_management/frameworks/resmgr/src/native_resource_manager.cpp
++++ b/base/global/resource_management/frameworks/resmgr/src/native_resource_manager.cpp
+@@ -56,6 +56,7 @@ ResourceManager_ErrorCode copyStringArray(char ***resultValue, uint32_t *resultL
+     return ResourceManager_ErrorCode::SUCCESS;
+ }
+ 
++#ifdef SUPPORT_GRAPHICS
+ ResourceManager_ErrorCode copyLocalInfo(const icu::Locale *localeInfo, ResourceManager_Configuration *configuration)
+ {
+     std::string locale;
+@@ -94,6 +95,7 @@ ResourceManager_ErrorCode copyLocalInfo(const icu::Locale *localeInfo, ResourceM
+     }
+     return ResourceManager_ErrorCode::SUCCESS;
+ }
++#endif
+ 
+ ResourceManager_ErrorCode copyString(char **resultValue, string tempResultValue, string apiName)
+ {
+@@ -409,11 +411,15 @@ ResourceManager_ErrorCode GetConfiguration(const NativeResourceManager *mgr,
+     ResConfigImpl resConfig;
+     mgr->resManager->GetResConfig(resConfig);
+     
++#ifdef SUPPORT_GRAPHICS
+     const icu::Locale *localeInfo = resConfig.GetLocaleInfo();
+     ResourceManager_ErrorCode errCode = copyLocalInfo(localeInfo, configuration);
+     if (errCode != ResourceManager_ErrorCode::SUCCESS) {
+         return errCode;
+     }
++#else
++    configuration->locale = nullptr;
++#endif
+     {
+         configuration->direction = static_cast<::ResourceManager_Direction>(resConfig.GetDirection());
+         configuration->deviceType = static_cast<::ResourceManager_DeviceType>(resConfig.GetDeviceType());

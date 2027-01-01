@@ -1,0 +1,9 @@
+const.security.developermode.state = "true"
+persist.hdc.auth_bypass = "1"
+persist.hdc.mode.tcp = "enable"
+persist.hdc.mode.usb = "disable"
+persist.hdc.port = "5555"
+const.product.udid = "69C7505BE341BDA5948C3C0CB44ABCD530296054159EFE0BD16A16CD0129CC42"
+const.product.devUdid = "69C7505BE341BDA5948C3C0CB44ABCD530296054159EFE0BD16A16CD0129CC42"
+persist.sys.abilityms.timeout_unit_time_ratio = 50
+persist.sys.appfreeze.disable = "1"

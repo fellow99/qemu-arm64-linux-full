@@ -1,0 +1,51 @@
+diff --git a/base/security/certificate_manager/services/cert_manager_standard/cert_manager_service/main/os_dependency/sa/cm_sa.cpp b/base/security/certificate_manager/services/cert_manager_standard/cert_manager_service/main/os_dependency/sa/cm_sa.cpp
+index 762a9d2..9e13fcd 100644
+--- a/base/security/certificate_manager/services/cert_manager_standard/cert_manager_service/main/os_dependency/sa/cm_sa.cpp
++++ b/base/security/certificate_manager/services/cert_manager_standard/cert_manager_service/main/os_dependency/sa/cm_sa.cpp
+@@ -24,7 +24,9 @@
+ #include "system_ability_definition.h"
+ 
+ #include "cert_manager.h"
++#ifdef SUPPORT_COMMON_EVENT
+ #include "cm_event_observer.h"
++#endif
+ #include "cm_event_process.h"
+ #include "cm_log.h"
+ #include "cm_mem.h"
+@@ -39,8 +41,10 @@ namespace CertManager {
+ const bool REGISTER_RESULT = SystemAbility::MakeAndRegisterAbility(&CertManagerService::GetInstance());
+ 
+ const uint32_t MAX_MALLOC_LEN = 1 * 1024 * 1024; /* max malloc size 1 MB */
++#ifdef SUPPORT_COMMON_EVENT
+ const uint32_t MAX_DELAY_TIMES = 100;
+ const uint32_t DELAY_INTERVAL = 200000; /* delay 200ms waiting for system event */
++#endif
+ 
+ const std::string TASK_ID = "unload";
+ const uint32_t DELAY_TIME = 60000; /* delay 60000ms to unload SA */
+@@ -101,6 +105,7 @@ static struct CmIpcPoint g_cmIpcHandler[] = {
+     { CM_MSG_CHECK_APP_PERMISSION, CmIpcServiceCheckAppPermission },
+ };
+ 
++#ifdef SUPPORT_COMMON_EVENT
+ static void SubscribEvent()
+ {
+     for (uint32_t i = 0; i < MAX_DELAY_TIMES; ++i) {
+@@ -126,6 +131,7 @@ static void CmSubscribeSystemEvent()
+ 
+     CM_LOG_D("create thread success");
+ }
++#endif
+ 
+ static inline bool IsInvalidLength(uint32_t length)
+ {
+@@ -317,7 +323,9 @@ void CertManagerService::OnStart(const SystemAbilityOnDemandReason& startReason)
+ void CertManagerService::OnAddSystemAbility(int32_t systemAbilityId, const std::string &deviceId)
+ {
+     CM_LOG_D("systemAbilityId is %d!", systemAbilityId);
++#ifdef SUPPORT_COMMON_EVENT
+     CmSubscribeSystemEvent();
++#endif
+ }
+ 
+ void CertManagerService::OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId)

@@ -1,0 +1,158 @@
+diff --git a/base/web/webview/ohos_adapter/BUILD.gn b/base/web/webview/ohos_adapter/BUILD.gn
+index d4d35b249..eab7d23dc 100644
+--- a/base/web/webview/ohos_adapter/BUILD.gn
++++ b/base/web/webview/ohos_adapter/BUILD.gn
+@@ -32,9 +32,9 @@ ohos_shared_library("nweb_ohos_adapter") {
+     ]
+   } else if (target_cpu == "arm64") {
+     libs = [
+-      "${current_sdk_home}/native/sysroot/usr/lib/aarch64-linux-ohos/libbundle_ndk.z.so",
+-      "${current_sdk_home}/native/sysroot/usr/lib/aarch64-linux-ohos/libasset_ndk.z.so",
+-      "${current_sdk_home}/native/sysroot/usr/lib/aarch64-linux-ohos/libnative_drawing.so",
++      "${root_out_dir}/bundlemanager/bundle_framework/libbundle_ndk.z.so",
++      "${root_out_dir}/security/asset/libasset_ndk.z.so",
++      "${root_out_dir}/graphic/graphic_2d/libnative_drawing_ndk.z.so",
+     ]
+   } else if (target_cpu == "x86_64") {
+     libs = [
+@@ -160,9 +160,10 @@ ohos_shared_library("nweb_ohos_adapter") {
+ 
+   if (target_cpu == "arm" || target_cpu == "arm64" || target_cpu == "x86_64") {
+     include_dirs += [
+-      "${current_sdk_home}/native/sysroot/usr/include/bundle",
+-      "${current_sdk_home}/native/sysroot/usr/include/asset",
+-      "${current_sdk_home}/native/sysroot/usr/include/native_drawing",
++      "//foundation/bundlemanager/bundle_framework/interfaces/kits/native/bundle/include",
++      "//base/security/asset/interfaces/kits/c/inc",
++      "//foundation/graphic/graphic_2d/rosen/modules/2d_graphics/drawing_ndk/include",
++      "//foundation/graphic/graphic_2d/frameworks/text/interface/export/ndk_include",
+     ]
+   }
+ 
+diff --git a/base/web/webview/ohos_adapter/audio_adapter/include/audio_system_manager_adapter_impl.h b/base/web/webview/ohos_adapter/audio_adapter/include/audio_system_manager_adapter_impl.h
+index aa721bfc8..9c51846ff 100644
+--- a/base/web/webview/ohos_adapter/audio_adapter/include/audio_system_manager_adapter_impl.h
++++ b/base/web/webview/ohos_adapter/audio_adapter/include/audio_system_manager_adapter_impl.h
+@@ -85,7 +85,9 @@ public:
+ 
+     bool SetLanguage(const std::string& language) override;
+ 
++#if defined(NWEB_AUDIO_ENABLE)
+     std::string GetDeviceName(DeviceType deviceType);
++#endif
+ 
+     std::string language_ = "zh";
+ 
+diff --git a/base/web/webview/ohos_adapter/audio_adapter/src/audio_renderer_adapter_mock.cpp b/base/web/webview/ohos_adapter/audio_adapter/src/audio_renderer_adapter_mock.cpp
+index 335f46e5e..60ab979bb 100644
+--- a/base/web/webview/ohos_adapter/audio_adapter/src/audio_renderer_adapter_mock.cpp
++++ b/base/web/webview/ohos_adapter/audio_adapter/src/audio_renderer_adapter_mock.cpp
+@@ -16,7 +16,6 @@
+ #include "audio_renderer_adapter_impl.h"
+ 
+ namespace OHOS::NWeb {
+-AudioRendererAdapterImpl::~AudioRendererAdapterImpl() {}
+ 
+ int32_t AudioRendererAdapterImpl::Create(
+     const std::shared_ptr<AudioRendererOptionsAdapter> rendererOptions, std::string cachePath)
+@@ -78,4 +77,15 @@ bool AudioRendererAdapterImpl::IsRendererStateRunning()
+ {
+     return false;
+ }
++
++int32_t AudioRendererAdapterImpl::SetAudioOutputChangeCallback(
++    const std::shared_ptr<AudioOutputChangeCallbackAdapter>& callback)
++{
++    return -1;
++}
++
++bool AudioRendererAdapterImpl::Flush()
++{
++    return false;
++}
+ } // namespace OHOS::NWeb
+diff --git a/base/web/webview/ohos_adapter/audio_adapter/src/audio_system_manager_adapter_mock.cpp b/base/web/webview/ohos_adapter/audio_adapter/src/audio_system_manager_adapter_mock.cpp
+index 74830acaf..41ebeb651 100644
+--- a/base/web/webview/ohos_adapter/audio_adapter/src/audio_system_manager_adapter_mock.cpp
++++ b/base/web/webview/ohos_adapter/audio_adapter/src/audio_system_manager_adapter_mock.cpp
+@@ -83,4 +83,9 @@ std::shared_ptr<AudioDeviceDescAdapter> AudioSystemManagerAdapterImpl::GetDefaul
+ {
+     return nullptr;
+ }
++
++bool AudioSystemManagerAdapterImpl::SetLanguage(const std::string& language)
++{
++    return false;
++}
+ } // namespace OHOS::NWeb
+diff --git a/base/web/webview/ohos_adapter/ohos_adapter_helper/src/ohos_adapter_helper_impl.cpp b/base/web/webview/ohos_adapter/ohos_adapter_helper/src/ohos_adapter_helper_impl.cpp
+index 9efacbf61..c00ac8f00 100644
+--- a/base/web/webview/ohos_adapter/ohos_adapter_helper/src/ohos_adapter_helper_impl.cpp
++++ b/base/web/webview/ohos_adapter/ohos_adapter_helper/src/ohos_adapter_helper_impl.cpp
+@@ -44,6 +44,7 @@
+ #include "media_codec_list_adapter_impl.h"
+ #endif
+ #include "migration_manager_adapter_impl.h"
++#include "media_codec_list_adapter_impl.h"
+ #include "mmi_adapter_impl.h"
+ #include "native_image_adapter_impl.h"
+ #if defined(NWEB_TEL_ENABLE)
+diff --git a/base/web/webview/ohos_nweb/etc/web_config.xml b/base/web/webview/ohos_nweb/etc/web_config.xml
+index 9a2d4302c..d12cd9d02 100644
+--- a/base/web/webview/ohos_nweb/etc/web_config.xml
++++ b/base/web/webview/ohos_nweb/etc/web_config.xml
+@@ -30,6 +30,10 @@
+         <touchEventConfig>
+             <touchEventShouldRegister>true</touchEventShouldRegister>
+         </touchEventConfig>
++        <gpuConfig>
++            <disableGpu>true</disableGpu>
++            <disableGpuCompositing>true</disableGpuCompositing>
++        </gpuConfig>
+         <settingConfig>
+             <enableWaitForUsername>false</enableWaitForUsername>
+             <enableMaxNumberOfSavedFrames>false</enableMaxNumberOfSavedFrames>
+diff --git a/base/web/webview/ohos_nweb/src/nweb_config_helper.cpp b/base/web/webview/ohos_nweb/src/nweb_config_helper.cpp
+index 1a04fb6cc..a7222b9a0 100644
+--- a/base/web/webview/ohos_nweb/src/nweb_config_helper.cpp
++++ b/base/web/webview/ohos_nweb/src/nweb_config_helper.cpp
+@@ -55,6 +55,14 @@ const auto XML_ATTR_FPS = "preferred_fps";
+ const auto XML_BUNDLE_NAME = "bundle_name";
+ const auto XML_ENABLE_WINDOW_ORIENTATION = "enable_window_orientation";
+ const std::unordered_map<std::string_view, std::function<std::string(std::string&)>> configMap = {
++    { "gpuConfig/disableGpu",
++        [](std::string& contentStr) {
++            return contentStr == "true" ? std::string("--disable-gpu") : std::string();
++        } },
++    { "gpuConfig/disableGpuCompositing",
++        [](std::string& contentStr) {
++            return contentStr == "true" ? std::string("--disable-gpu-compositing") : std::string();
++        } },
+     { "renderConfig/renderProcessCount",
+         [](std::string& contentStr) { return std::string("--renderer-process-limit=") + contentStr; } },
+     { "mediaConfig/backgroundMediaShouldSuspend",
+@@ -322,6 +330,24 @@ xmlNodePtr NWebConfigHelper::GetChildrenNode(xmlNodePtr NodePtr, const std::stri
+ 
+ void NWebConfigHelper::ParseConfig(std::shared_ptr<NWebEngineInitArgsImpl> initArgs)
+ {
++    if (OHOS::system::GetParameter("persist.web.disable_gpu", "0") == "1") {
++        initArgs->AddArg("--disable-gpu");
++        initArgs->AddArg("--disable-gpu-compositing");
++    }
++    std::string extraArgs = OHOS::system::GetParameter("persist.web.extra_args", "");
++    size_t extraStart = 0;
++    while (extraStart < extraArgs.size()) {
++        size_t extraPos = extraArgs.find(",", extraStart);
++        std::string arg = extraArgs.substr(extraStart,
++            extraPos == std::string::npos ? std::string::npos : extraPos - extraStart);
++        if (!arg.empty()) {
++            initArgs->AddArg(arg);
++        }
++        if (extraPos == std::string::npos) {
++            break;
++        }
++        extraStart = extraPos + 1;
++    }
+     CfgFiles* cfgFiles = GetCfgFiles(WEB_CONFIG_PATH.c_str());
+     std::string defaultConfigPath = "/system/" + WEB_CONFIG_PATH;
+     if (cfgFiles == nullptr) {

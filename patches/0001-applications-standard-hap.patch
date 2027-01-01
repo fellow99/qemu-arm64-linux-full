@@ -1,0 +1,12 @@
+diff --git a/applications/standard/hap/BUILD.gn b/applications/standard/hap/BUILD.gn
+index cfb45fe..b51d9ec 100755
+--- a/applications/standard/hap/BUILD.gn
++++ b/applications/standard/hap/BUILD.gn
+@@ -400,7 +400,6 @@ group("hap") {
+     "//applications/standard/hap:note_hap",
+     "//applications/standard/hap:notificationManagement_hap",
+     "//applications/standard/hap:photos_hap",
+-    "//applications/standard/hap:screenLock_hap",
+     "//applications/standard/hap:screen_shot_hap",
+     "//applications/standard/hap:settingsData_hap",
+     "//applications/standard/hap:settings_faceauth_hap",

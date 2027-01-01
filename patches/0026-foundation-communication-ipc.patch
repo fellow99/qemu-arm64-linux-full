@@ -1,0 +1,71 @@
+diff --git a/foundation/communication/ipc/interfaces/innerkits/cj/BUILD.gn b/foundation/communication/ipc/interfaces/innerkits/cj/BUILD.gn
+index f4aacc73..ea05dbf7 100644
+--- a/foundation/communication/ipc/interfaces/innerkits/cj/BUILD.gn
++++ b/foundation/communication/ipc/interfaces/innerkits/cj/BUILD.gn
+@@ -17,7 +17,7 @@ config("ffi_common_deps_config") {
+   include_dirs = [ "include" ]
+ }
+ 
+-if (support_jsapi) {
++if (true) {
+   ohos_shared_library("cj_ipc_ffi") {
+     sanitize = {
+       integer_overflow = true
+diff --git a/foundation/communication/ipc/interfaces/innerkits/ipc_napi_common/BUILD.gn b/foundation/communication/ipc/interfaces/innerkits/ipc_napi_common/BUILD.gn
+index 93cdd5f1..cafcacad 100644
+--- a/foundation/communication/ipc/interfaces/innerkits/ipc_napi_common/BUILD.gn
++++ b/foundation/communication/ipc/interfaces/innerkits/ipc_napi_common/BUILD.gn
+@@ -14,7 +14,7 @@
+ import("//build/ohos.gni")
+ import("../../../config.gni")
+ 
+-if (support_jsapi) {
++if (true) {
+   config("napi_common_deps_config") {
+     include_dirs = [
+       "include",
+@@ -75,6 +75,13 @@ if (support_jsapi) {
+     part_name = "ipc"
+   }
+ } else {
++  config("napi_common_deps_config") {
++    include_dirs = [
++      "include",
++      "../../../ipc/native/src/napi_common/include",
++    ]
++  }
+   ohos_shared_library("ipc_napi") {
++    public_configs = [ ":napi_common_deps_config" ]
+   }
+ }
+diff --git a/foundation/communication/ipc/ipc/native/src/taihe/BUILD.gn b/foundation/communication/ipc/ipc/native/src/taihe/BUILD.gn
+index 177a854d..868c999e 100644
+--- a/foundation/communication/ipc/ipc/native/src/taihe/BUILD.gn
++++ b/foundation/communication/ipc/ipc/native/src/taihe/BUILD.gn
+@@ -15,7 +15,7 @@ import("//build/config/components/ets_frontend/ets2abc_config.gni")
+ import("//build/ohos.gni")
+ import("//build/ohos/taihe_idl/taihe.gni")
+ 
+-if (support_jsapi) {
++if (true) {
+   SUBSYSTEM_NAME = "communication"
+   PART_NAME = "ipc"
+   TAIHE_FILE_PATH = "$taihe_file_path/out/$SUBSYSTEM_NAME/$PART_NAME"
+@@ -92,13 +92,16 @@ if (support_jsapi) {
+   }
+ } else {
+   SUBSYSTEM_DIR = "//foundation/communication/ipc"
+-  ohos_shared_library("rpc_taihe") {
++  config("taihe_inc_config") {
+     include_dirs = [
+       "$SUBSYSTEM_DIR/interfaces/innerkits/ipc_core/include",
+       "$SUBSYSTEM_DIR/ipc/native/src/taihe/inc",
+       "$SUBSYSTEM_DIR/utils/include",
+     ]
+   }
++  ohos_shared_library("rpc_taihe") {
++    public_configs = [ ":taihe_inc_config" ]
++  }
+   group("rpc_taihe_components") {
+     deps = [ ":rpc_taihe" ]
+   }

@@ -1,0 +1,12 @@
+diff --git a/foundation/distributeddatamgr/preferences/frameworks/ets/taihe/common/include/ani_ability.h b/foundation/distributeddatamgr/preferences/frameworks/ets/taihe/common/include/ani_ability.h
+index 0d80bdae..a5647e50 100644
+--- a/foundation/distributeddatamgr/preferences/frameworks/ets/taihe/common/include/ani_ability.h
++++ b/foundation/distributeddatamgr/preferences/frameworks/ets/taihe/common/include/ani_ability.h
+@@ -19,6 +19,7 @@
+ #include <string>
+ 
+ #include "ability.h"
++#include "ani.h"
+ #include "preferences_error.h"
+ 
+ namespace OHOS {

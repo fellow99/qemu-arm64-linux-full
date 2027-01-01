@@ -1,0 +1,24 @@
+diff --git a/foundation/communication/netmanager_base/frameworks/js/napi/netpolicy/src/show_app_net_policy_settings.cpp b/foundation/communication/netmanager_base/frameworks/js/napi/netpolicy/src/show_app_net_policy_settings.cpp
+index 6e4dfd338..4f9b36c94 100644
+--- a/foundation/communication/netmanager_base/frameworks/js/napi/netpolicy/src/show_app_net_policy_settings.cpp
++++ b/foundation/communication/netmanager_base/frameworks/js/napi/netpolicy/src/show_app_net_policy_settings.cpp
+@@ -14,6 +14,7 @@
+  */
+ 
+ #include "show_app_net_policy_settings.h"
++#include "ipc_skeleton.h"
+ #include "napi_base_context.h"
+ #include "ui_content.h"
+ #include "netmanager_base_common_utils.h"
+@@ -84,7 +85,11 @@ OHOS::Ace::UIContent* GetUIContent(std::shared_ptr<AppBaseContext> &asyncContext
+     if (!asyncContext) return nullptr;
+     OHOS::Ace::UIContent* uiContent = nullptr;
+     if (asyncContext->abilityContext != nullptr) {
++#ifdef SUPPORT_SCREEN
+         uiContent = asyncContext->abilityContext->GetUIContent();
++#else
++        return nullptr;
++#endif
+     } else if (asyncContext->uiExtensionContext != nullptr) {
+         uiContent = asyncContext->uiExtensionContext->GetUIContent();
+     }

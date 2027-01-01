@@ -1,0 +1,13 @@
+diff --git a/base/powermgr/battery_manager/services/native/src/battery_light.cpp b/base/powermgr/battery_manager/services/native/src/battery_light.cpp
+index 576e3c2..f57d93e 100644
+--- a/base/powermgr/battery_manager/services/native/src/battery_light.cpp
++++ b/base/powermgr/battery_manager/services/native/src/battery_light.cpp
+@@ -21,7 +21,7 @@
+ #include "battery_light.h"
+ #include "battery_log.h"
+ #include "power_common.h"
+-#ifdef HAS_HIVIEWDFX_HISYSEVENT_PART
++#ifdef HAS_SENSORS_MISCDEVICE_PART
+ #include "light_agent.h"
+ #include "light_agent_type.h"
+ #endif

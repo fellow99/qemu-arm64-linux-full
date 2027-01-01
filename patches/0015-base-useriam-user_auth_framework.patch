@@ -1,0 +1,93 @@
+diff --git a/base/useriam/user_auth_framework/frameworks/common/inc/modal_extension_callback.h b/base/useriam/user_auth_framework/frameworks/common/inc/modal_extension_callback.h
+index d9023c61..54fa71ee 100644
+--- a/base/useriam/user_auth_framework/frameworks/common/inc/modal_extension_callback.h
++++ b/base/useriam/user_auth_framework/frameworks/common/inc/modal_extension_callback.h
+@@ -18,6 +18,7 @@
+ 
+ #include <string>
+ 
++#include "ability_context.h"
+ #include "ui_content.h"
+ #include "ui_extension_context.h"
+ 
+diff --git a/base/useriam/user_auth_framework/frameworks/common/src/modal_extension_callback.cpp b/base/useriam/user_auth_framework/frameworks/common/src/modal_extension_callback.cpp
+index ab93f38e..c6db0611 100644
+--- a/base/useriam/user_auth_framework/frameworks/common/src/modal_extension_callback.cpp
++++ b/base/useriam/user_auth_framework/frameworks/common/src/modal_extension_callback.cpp
+@@ -104,6 +104,7 @@ void ModalExtensionCallback::ReleaseOrErrorHandle(int32_t code)
+ {
+     IAM_LOGI("ReleaseOrErrorHandle start, code: %{public}d", code);
+     std::lock_guard<std::recursive_mutex> lock(mutex_);
++#ifdef SUPPORT_GRAPHICS
+     if (abilityContext_ != nullptr) {
+         Ace::UIContent* uiContent = abilityContext_->GetUIContent();
+         if (uiContent == nullptr) {
+@@ -112,6 +113,7 @@ void ModalExtensionCallback::ReleaseOrErrorHandle(int32_t code)
+         }
+         uiContent->CloseModalUIExtension(sessionId_);
+     }
++#endif
+     if (uiHolderContext_ != nullptr) {
+         Ace::UIContent* uiContent = uiHolderContext_->GetUIContent();
+         if (uiContent == nullptr) {
+diff --git a/base/useriam/user_auth_framework/frameworks/common/src/user_auth_modal_callback.cpp b/base/useriam/user_auth_framework/frameworks/common/src/user_auth_modal_callback.cpp
+index c0dc2c96..64b340da 100644
+--- a/base/useriam/user_auth_framework/frameworks/common/src/user_auth_modal_callback.cpp
++++ b/base/useriam/user_auth_framework/frameworks/common/src/user_auth_modal_callback.cpp
+@@ -111,11 +111,16 @@ Ace::UIContent* UserAuthModalCallback::InitAndGetUIContent(
+             return nullptr;
+         }
+     } else {
++#ifdef SUPPORT_GRAPHICS
+         uiContent = abilityContext->GetUIContent();
+         if (uiContent == nullptr) {
+             IAM_LOGE("uiContent is nullptr");
+             return nullptr;
+         }
++#else
++        IAM_LOGE("graphics is not supported");
++        return nullptr;
++#endif
+     }
+ 
+     uiExtCallback_ = std::make_shared<ModalExtensionCallback>();
+diff --git a/base/useriam/user_auth_framework/frameworks/ets/ani/user_auth/src/user_auth_instance_v10.cpp b/base/useriam/user_auth_framework/frameworks/ets/ani/user_auth/src/user_auth_instance_v10.cpp
+index 17867eb0..492d22f0 100644
+--- a/base/useriam/user_auth_framework/frameworks/ets/ani/user_auth/src/user_auth_instance_v10.cpp
++++ b/base/useriam/user_auth_framework/frameworks/ets/ani/user_auth/src/user_auth_instance_v10.cpp
+@@ -369,10 +369,15 @@ bool UserAuthInstanceV10::CheckUIContext(const std::shared_ptr<AbilityRuntime::C
+             return false;
+         }
+     } else {
++#ifdef SUPPORT_GRAPHICS
+         if (abilityContext->GetUIContent() == nullptr) {
+             IAM_LOGE("uiContent is null");
+             return false;
+         }
++#else
++        IAM_LOGE("graphics is not supported");
++        return false;
++#endif
+     }
+     return true;
+ }
+diff --git a/base/useriam/user_auth_framework/frameworks/js/napi/user_auth/src/user_auth_param_utils.cpp b/base/useriam/user_auth_framework/frameworks/js/napi/user_auth/src/user_auth_param_utils.cpp
+index 650e0bd3..03bd7d82 100644
+--- a/base/useriam/user_auth_framework/frameworks/js/napi/user_auth/src/user_auth_param_utils.cpp
++++ b/base/useriam/user_auth_framework/frameworks/js/napi/user_auth/src/user_auth_param_utils.cpp
+@@ -434,10 +434,15 @@ bool UserAuthParamUtils::CheckUIContext(const std::shared_ptr<AbilityRuntime::Co
+             return false;
+         }
+     } else {
++#ifdef SUPPORT_GRAPHICS
+         if (abilityContext->GetUIContent() == nullptr) {
+             IAM_LOGE("uiContent is null");
+             return false;
+         }
++#else
++        IAM_LOGE("graphics is not supported");
++        return false;
++#endif
+     }
+     return true;
+ }

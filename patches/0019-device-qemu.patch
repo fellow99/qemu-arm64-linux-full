@@ -1,0 +1,95 @@
+diff --git a/device/qemu/arm_virt/linux/images/system_image_conf.txt b/device/qemu/arm_virt/linux/images/system_image_conf.txt
+index 77e1a73..394fc05 100644
+--- a/device/qemu/arm_virt/linux/images/system_image_conf.txt
++++ b/device/qemu/arm_virt/linux/images/system_image_conf.txt
+@@ -27,6 +27,6 @@
+  # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+  # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ /
+-128000000
++2147483648
+ --fs_type=ext4
+ --dac_config ../../build/ohos/images/mkimage/dac.txt
+diff --git a/device/qemu/arm_virt/linux/images/userdata_image_conf.txt b/device/qemu/arm_virt/linux/images/userdata_image_conf.txt
+index d6ac1c3..60e141f 100644
+--- a/device/qemu/arm_virt/linux/images/userdata_image_conf.txt
++++ b/device/qemu/arm_virt/linux/images/userdata_image_conf.txt
+@@ -28,6 +28,6 @@
+  # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ /data
+-104857600
++2147483648
+ --fs_type=ext4
+ --dac_config ../../build/ohos/images/mkimage/dac.txt
+diff --git a/device/qemu/arm_virt/linux/images/vendor_image_conf.txt b/device/qemu/arm_virt/linux/images/vendor_image_conf.txt
+index cc3520a..832e813 100644
+--- a/device/qemu/arm_virt/linux/images/vendor_image_conf.txt
++++ b/device/qemu/arm_virt/linux/images/vendor_image_conf.txt
+@@ -28,6 +28,6 @@
+  # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ /vendor
+-104857600
++536870912
+ --fs_type=ext4
+ --dac_config ../../build/ohos/images/mkimage/dac.txt
+diff --git a/device/qemu/arm_virt/linux/rootfs/init.qemu.arm.linux.cfg b/device/qemu/arm_virt/linux/rootfs/init.qemu.arm.linux.cfg
+index e3777e2..612e05b 100644
+--- a/device/qemu/arm_virt/linux/rootfs/init.qemu.arm.linux.cfg
++++ b/device/qemu/arm_virt/linux/rootfs/init.qemu.arm.linux.cfg
+@@ -1,27 +1,38 @@
+ {
+-    "import" : [
+-            "init.qemu.arm.linux.usb.cfg"
++    "import": [
++        "init.qemu.arm.linux.usb.cfg"
+     ],
+-    "jobs" : [{
+-            "name" : "pre-init",
+-            "cmds" : [
++    "jobs": [
++        {
++            "name": "pre-init",
++            "cmds": [
+                 "write /proc/sys/vm/min_free_kbytes 10240"
+             ]
+-        }, {
+-            "name" : "init",
+-            "cmds" : [
++        },
++        {
++            "name": "init",
++            "cmds": [
+                 "mount debugfs /sys/kernel/debug /sys/kernel/debug mode=755"
+             ]
+-        }, {
+-            "name" : "fs",
+-            "cmds" : [
+-            ]
+-        }, {
+-            "name" : "boot",
+-            "cmds" : [
++        },
++        {
++            "name": "fs",
++            "cmds": []
++        },
++        {
++            "name": "boot",
++            "cmds": [
+                 "chmod 777 /dev/ttyAMA2",
+                 "chmod 0440 /proc/interrupts",
+-                "chmod 0440 /proc/stat"
++                "chmod 0440 /proc/stat",
++                "mkdir /dev/graphics 0755 system graphics",
++                "chown system graphics /dev/dri/card0",
++                "chmod 0666 /dev/dri/card0",
++                "symlink /dev/fb0 /dev/graphics/fb0",
++                "chown system graphics /dev/fb0",
++                "chmod 0666 /dev/fb0",
++                "chown system graphics /dev/graphics/fb0",
++                "chmod 0666 /dev/graphics/fb0"
+             ]
+         }
+     ]

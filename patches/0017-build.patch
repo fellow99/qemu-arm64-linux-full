@@ -1,0 +1,137 @@
+diff --git a/build/common/musl/ld-musl-aarch64.path b/build/common/musl/ld-musl-aarch64.path
+index 72c4edc6..2c5594ea 100644
+--- a/build/common/musl/ld-musl-aarch64.path
++++ b/build/common/musl/ld-musl-aarch64.path
+@@ -1 +1 @@
+-/system/lib64:/vendor/lib64:/vendor/lib64/chipsetsdk:/system/lib64/ndk:/system/lib64/chipset-sdk:/system/lib64/chipset-pub-sdk:/system/lib64/platformsdk:/system/lib64/priv-platformsdk:/system/lib64/priv-module:/system/lib64/module:/system/lib64/module/data:/system/lib64/module/multimedia:/system/lib:/vendor/lib:/system/lib/ndk:/system/lib/chipset-sdk:/system/lib/chipset-pub-sdk:/system/lib/platformsdk:/system/lib/priv-platformsdk:/system/lib/priv-module:/system/lib/module:/system/lib/module/data:/system/lib/module/multimedia:/lib64:/lib:/usr/local/lib:/usr/lib:/lib64/platformsdk:/lib64/chipset-pub-sdk:/chip_prod/lib64
++/system/lib64:/lib64/chipset-sdk-sp:/vendor/lib64:/vendor/lib64/chipsetsdk:/vendor/lib64/chipset-sdk:/vendor/lib64/platformsdk:/system/lib64/ndk:/system/lib64/chipset-sdk:/system/lib64/chipset-sdk-sp:/system/lib64/chipset-pub-sdk:/system/lib64/platformsdk:/system/lib64/priv-platformsdk:/system/lib64/priv-module:/system/lib64/module:/system/lib64/module/data:/system/lib64/module/multimedia:/system/lib:/vendor/lib:/system/lib/ndk:/system/lib/chipset-sdk:/system/lib/chipset-pub-sdk:/system/lib/platformsdk:/system/lib/priv-platformsdk:/system/lib/priv-module:/system/lib/module:/system/lib/module/data:/system/lib/module/multimedia:/lib64:/lib:/usr/local/lib:/usr/lib:/lib64/platformsdk:/lib64/chipset-pub-sdk:/chip_prod/lib64
+diff --git a/build/config/compiler/BUILD.gn b/build/config/compiler/BUILD.gn
+index be3d7ed5..ecdb5e20 100755
+--- a/build/config/compiler/BUILD.gn
++++ b/build/config/compiler/BUILD.gn
+@@ -176,6 +176,18 @@ config("default_include_dirs") {
+     "//",
+     root_gen_dir,
+   ]
++  cflags = [
++    "-idirafter", "../../foundation/window/window_manager/interfaces/innerkits",
++    "-idirafter", "../../foundation/window/window_manager/interfaces/innerkits/wm",
++    "-idirafter", "../../foundation/window/window_manager/interfaces/innerkits/dm",
++    "-idirafter", "../../foundation/window/window_manager/utils/include",
++    "-idirafter", "../../foundation/window/window_manager/wm/include",
++    "-idirafter", "../../arkcompiler/runtime_core/static_core/plugins/ets/runtime/ani",
++    "-idirafter", "../../foundation/graphic/graphic_2d/rosen/modules/platform/image_native",
++    "-idirafter", "../../foundation/communication/ipc/interfaces/innerkits/cj/include",
++    "-idirafter", "../../foundation/ability/form_fwk/interfaces/inner_api/include",
++    "-idirafter", "../../foundation/ability/form_fwk/interfaces/kits/native/include",
++  ]
+ }
+ 
+ declare_args() {
+diff --git a/build/hb/services/loader.py b/build/hb/services/loader.py
+index e337caa6..944d08e5 100644
+--- a/build/hb/services/loader.py
++++ b/build/hb/services/loader.py
+@@ -212,7 +212,9 @@ class OHOSLoader(LoadInterface):
+         # check gn_root_out_dir
+         if not self.gn_root_out_dir:
+             raise OHOSException("Args gn_root_out_dir is required.", "2002")
+-        if not os.path.realpath(self.gn_root_out_dir).startswith(self.source_root_dir):
++        real_out_dir = os.path.realpath(self.gn_root_out_dir)
++        if not (real_out_dir.startswith(self.source_root_dir) or
++                real_out_dir.startswith("/opt/ohos_out")):
+             raise OHOSException("Args gn_root_out_dir is incorrect.", "2003")
+ 
+         # check platform config file
+diff --git a/build/hb/util/loader/subsystem_info.py b/build/hb/util/loader/subsystem_info.py
+index b6d4129b..7350c2d7 100755
+--- a/build/hb/util/loader/subsystem_info.py
++++ b/build/hb/util/loader/subsystem_info.py
+@@ -13,6 +13,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++import json
+ import os
+ import sys
+ 
+@@ -69,9 +70,18 @@ def get_subsystem_info(subsystem_config_file, example_subsystem_file,
+ 
+     subsystem_configs = {}
+     output_dir_realpath = os.path.join(source_root_dir, config_output_path)
+-    subsystem_configs = subsystem_scan.scan(subsystem_config_file,
+-                                            example_subsystem_file,
+-                                            source_root_dir)
++    cache_file = os.path.join(output_dir_realpath, 'subsystem_info',
++                              'subsystem_build_config.json')
++    cached = None
++    if os.environ.get('HB_REUSE_SUBSYSTEM_SCAN') == '1' and os.path.isfile(cache_file):
++        with open(cache_file, 'r', encoding='utf-8') as f:
++            cached = json.load(f)
++    if cached and cached.get('source_path') == source_root_dir:
++        subsystem_configs = cached
++    else:
++        subsystem_configs = subsystem_scan.scan(subsystem_config_file,
++                                                example_subsystem_file,
++                                                source_root_dir)
+     config = Config()
+     subsystem_config_overlay_file = os.path.join(
+         config.product_path, "subsystem_config_overlay.json")
+diff --git a/build/ohos.gni b/build/ohos.gni
+index fd07e0b0..146a138f 100755
+--- a/build/ohos.gni
++++ b/build/ohos.gni
+@@ -20,10 +20,8 @@ import("//build/toolchain/toolchain.gni")
+ 
+ # import cxx base templates
+ import("//build/templates/cxx/cxx.gni")
+-if (support_jsapi) {
+-  import("//build/ohos/ace/ace.gni")
+-  import("//build/ohos/app/app.gni")
+-}
++import("//build/ohos/ace/ace.gni")
++import("//build/ohos/app/app.gni")
+ 
+ import("//build/templates/common/ohos_templates.gni")
+ 
+diff --git a/build/subsystem_components_whitelist.json b/build/subsystem_components_whitelist.json
+index 21ea5c0e..daa9585e 100644
+--- a/build/subsystem_components_whitelist.json
++++ b/build/subsystem_components_whitelist.json
+@@ -11,15 +11,15 @@
+   "ability_tools": "ability",
+   "bluetooth_native_js": "communication",
+   "net_manager": "communication",
+-  "contacts_data" :"contacts_data",
+-  "device_rk3568" :"device_rk3568",
+-  "ril_device_driver_interface":"hdf",
++  "contacts_data": "contacts_data",
++  "device_rk3568": "device_rk3568",
++  "ril_device_driver_interface": "hdf",
+   "location_common": "location",
+   "location_geocode": "location",
+   "location_gnss": "location",
+   "location_locator": "location",
+-  "location_network" :"location",
+-  "location_passive" :"location",
++  "location_network": "location",
++  "location_passive": "location",
+   "thirdparty_bounds_checking_function": "securec",
+   "startup_l2": "startup",
+   "device_attest": "xts",
+@@ -29,6 +29,7 @@
+   "hdf": "hdf",
+   "device_qemu-arm-linux": "device_qemu-arm-linux",
+   "product_qemu-arm-linux-min": "product_qemu-arm-linux-min",
++  "product_qemu-arm64-linux-min": "product_qemu-arm64-linux-min",
+   "device_qemu-riscv64-linux": "device_qemu-riscv64-linux",
+   "product_qemu-riscv64-linux-min": "product_qemu-riscv64-linux-min",
+   "device_arm64": "device_arm64",
+@@ -38,5 +39,6 @@
+   "product_hispark_pegasus_mini_system": "product_hispark_pegasus_mini_system",
+   "device_llvm_build": "device_llvm_build",
+   "product_llvm_build": "product_llvm_build",
+-  "product_llvm_build_lite": "product_llvm_build_lite"
++  "product_llvm_build_lite": "product_llvm_build_lite",
++  "product_qemu-arm64-linux-full": "product_qemu-arm64-linux-full"
+ }

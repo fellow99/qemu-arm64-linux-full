@@ -1,0 +1,24 @@
+diff --git a/foundation/distributedhardware/device_manager/BUILD.gn b/foundation/distributedhardware/device_manager/BUILD.gn
+index 3b5188e73..78ee74da0 100644
+--- a/foundation/distributedhardware/device_manager/BUILD.gn
++++ b/foundation/distributedhardware/device_manager/BUILD.gn
+@@ -35,7 +35,8 @@ if (defined(ohos_lite)) {
+       "services/service:devicemanagerservice",
+       "services/softbuscache:dmdevicecache",
+     ]
+-    if (!is_lite_system && product_name != "qemu-arm-linux-min") {
++    if (!is_lite_system && product_name != "qemu-arm-linux-min" &&
++        product_name != "qemu-arm64-linux-min") {
+       deps += [
+         "commondependency:devicemanagerdependencytest",
+         "radar:devicemanagerradartest",
+@@ -43,7 +44,8 @@ if (defined(ohos_lite)) {
+         "utils:devicemanagerutilstest",
+       ]
+     }
+-    if (product_name != "qemu-arm-linux-min") {
++    if (product_name != "qemu-arm-linux-min" &&
++        product_name != "qemu-arm64-linux-min") {
+       deps += [ "display/entry:DeviceManager_UI" ]
+     }
+   }

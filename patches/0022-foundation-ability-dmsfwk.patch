@@ -1,0 +1,133 @@
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/include/distributed_sched_service.h b/foundation/ability/dmsfwk/services/dtbschedmgr/include/distributed_sched_service.h
+index 57a6ee7d..6896084c 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/include/distributed_sched_service.h
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/include/distributed_sched_service.h
+@@ -378,7 +378,9 @@ private:
+     std::mutex registerMutex_;
+     std::atomic<int32_t> token_ {0};
+     std::map<std::string, sptr<AppStateObserver>> bundleNameMap_;
++#ifdef SUPPORT_DISTRIBUTED_MISSION_MANAGER
+     sptr<DistributedMissionFocusedListener> missionFocusedListener_ = nullptr;
++#endif
+ 
+ #ifdef DMSFWK_INTERACTIVE_ADAPTER
+     std::mutex dmsAdapetrLock_;
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_change_listener.h b/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_change_listener.h
+index 63179ec6..5c0b0c81 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_change_listener.h
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_change_listener.h
+@@ -54,7 +54,7 @@ public:
+      */
+     void OnMissionMovedToFront(int32_t missionId) override;
+ 
+-#ifdef SUPPORT_DISTRIBUTED_MISSION_MANAGER
++#if defined(SUPPORT_DISTRIBUTED_MISSION_MANAGER) && defined(SUPPORT_SCREEN)
+     /**
+      * @brief Called when a mission has changed it's icon.
+      *
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_focused_listener.h b/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_focused_listener.h
+index 5ba24ade..70ab29c7 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_focused_listener.h
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/include/mission/distributed_mission_focused_listener.h
+@@ -80,7 +80,7 @@ public:
+      */
+     void OnMissionMovedToBackground(int32_t missionId) override;
+ 
+-#ifdef SUPPORT_DISTRIBUTED_MISSION_MANAGER
++#if defined(SUPPORT_DISTRIBUTED_MISSION_MANAGER) && defined(SUPPORT_SCREEN)
+     /**
+      * @brief Called when a mission has changed it's icon.
+      *
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/src/collab/ability_state_observer.cpp b/foundation/ability/dmsfwk/services/dtbschedmgr/src/collab/ability_state_observer.cpp
+index 75c40792..08a42d43 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/src/collab/ability_state_observer.cpp
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/src/collab/ability_state_observer.cpp
+@@ -33,8 +33,10 @@ const std::string BUNDLE_NAME_KEY = "bundleName";
+ const std::string COMPONENT_TYPE_KEY = "componentType";
+ const std::string DEVICE_TYPE_KEY = "deviceType";
+ const std::string CHANGE_TYPE_KEY = "changeType";
++#ifdef BGTASKMGR_CONTINUOUS_TASK_ENABLE
+ constexpr int32_t DISTRIBUTED_COMPONENT_ADD = 1;
+ constexpr int32_t DISTRIBUTED_COMPONENT_REMOVE = 2;
++#endif
+ }
+ 
+ void AbilityLifecycleObserver::OnForegroundApplicationChanged(const AppExecFwk::AppStateData& appStateData)
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/src/distributed_sched_adapter.cpp b/foundation/ability/dmsfwk/services/dtbschedmgr/src/distributed_sched_adapter.cpp
+index 0eb5fd9e..685d8b07 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/src/distributed_sched_adapter.cpp
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/src/distributed_sched_adapter.cpp
+@@ -406,11 +406,13 @@ int32_t DistributedSchedAdapter::GetLocalMissionSnapshotInfo(const std::string&
+         HILOGE("get mission snapshot failed, missionId=%{public}d, errCode=%{public}d", missionId, errCode);
+         return errCode;
+     }
++#ifdef SUPPORT_SCREEN
+     if (missionSnapshot.snapshot == nullptr) {
+         HILOGE("pixel map is nullptr!");
+         return ERR_NULL_OBJECT;
+     }
+     HILOGD("pixelMap size:%{public}d", missionSnapshot.snapshot->GetCapacity());
++#endif
+     return ERR_OK;
+ }
+ #endif
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_change_listener.cpp b/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_change_listener.cpp
+index ac87970e..719d1488 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_change_listener.cpp
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_change_listener.cpp
+@@ -49,7 +49,7 @@ void DistributedMissionChangeListener::OnMissionMovedToFront(int32_t missionId)
+     DistributedSchedMissionManager::GetInstance().NotifyLocalMissionsChanged();
+ }
+ 
+-#ifdef SUPPORT_DISTRIBUTED_MISSION_MANAGER
++#if defined(SUPPORT_DISTRIBUTED_MISSION_MANAGER) && defined(SUPPORT_SCREEN)
+ void DistributedMissionChangeListener::OnMissionIconUpdated(int32_t missionId,
+     const std::shared_ptr<OHOS::Media::PixelMap> &icon)
+ {
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_focused_listener.cpp b/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_focused_listener.cpp
+index 2eaea5f8..ff0f4dd6 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_focused_listener.cpp
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/distributed_mission_focused_listener.cpp
+@@ -193,7 +193,7 @@ void DistributedMissionFocusedListener::OnMissionMovedToBackground(int32_t missi
+     eventHandler_->PostTask(feedfunc);
+ }
+ 
+-#ifdef SUPPORT_DISTRIBUTED_MISSION_MANAGER
++#if defined(SUPPORT_DISTRIBUTED_MISSION_MANAGER) && defined(SUPPORT_SCREEN)
+ void DistributedMissionFocusedListener::OnMissionIconUpdated([[maybe_unused]]int32_t missionId,
+     [[maybe_unused]]const std::shared_ptr<OHOS::Media::PixelMap> &icon)
+ {
+diff --git a/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/snapshot_converter.cpp b/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/snapshot_converter.cpp
+index f5d98e05..b9db3422 100644
+--- a/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/snapshot_converter.cpp
++++ b/foundation/ability/dmsfwk/services/dtbschedmgr/src/mission/snapshot_converter.cpp
+@@ -52,7 +52,9 @@ int32_t SnapshotConverter::ConvertToSnapshot(AAFwk::MissionSnapshot& missionSnap
+     snapshot.secIcon_ = secIcon;
+     std::u16string sourceDeviceTips;
+     snapshot.sourceDeviceTips_ = sourceDeviceTips;
++#ifdef SUPPORT_SCREEN
+     snapshot.pixelMap_ = missionSnapshot.snapshot;
++#endif
+     return ERR_OK;
+ }
+ 
+@@ -88,7 +90,9 @@ int32_t SnapshotConverter::ConvertToSnapshot(AAFwk::MissionSnapshot& missionSnap
+     snapshot->secIcon_ = secIcon;
+     std::u16string sourceDeviceTips;
+     snapshot->sourceDeviceTips_ = sourceDeviceTips;
++#ifdef SUPPORT_SCREEN
+     snapshot->pixelMap_ = missionSnapshot.snapshot;
++#endif
+     return ERR_OK;
+ }
+ 
+@@ -96,7 +100,9 @@ int32_t SnapshotConverter::ConvertToMissionSnapshot(Snapshot& snapshot,
+     std::unique_ptr<AAFwk::MissionSnapshot>& missionSnapshot)
+ {
+     if (missionSnapshot != nullptr) {
++#ifdef SUPPORT_SCREEN
+         missionSnapshot->snapshot = snapshot.pixelMap_;
++#endif
+     }
+     return ERR_OK;
+ }

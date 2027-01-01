@@ -1,0 +1,23 @@
+diff --git a/foundation/bundlemanager/bundle_framework/interfaces/kits/js/bundlemgr/bundle_mgr.cpp b/foundation/bundlemanager/bundle_framework/interfaces/kits/js/bundlemgr/bundle_mgr.cpp
+index 3621cc0d5..c1c48228e 100644
+--- a/foundation/bundlemanager/bundle_framework/interfaces/kits/js/bundlemgr/bundle_mgr.cpp
++++ b/foundation/bundlemanager/bundle_framework/interfaces/kits/js/bundlemgr/bundle_mgr.cpp
+@@ -101,7 +101,9 @@ enum class InstallErrorCode : uint8_t {
+ 
+ const char* IS_SET_APPLICATION_ENABLED = "IsSetApplicationEnabled";
+ const char* IS_ABILITY_ENABLED = "IsAbilityEnabled";
++#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+ const char* GET_ABILITY_ICON = "GetAbilityIcon";
++#endif
+ constexpr const char* NAPI_GET_APPLICATION_INFO = "GetApplicationInfo";
+ const char* GET_ALL_BUNDLE_INFO = "GetAllBundleInfo";
+ const char* QUERY_ABILITY_BY_WANT = "queryAbilityByWant";
+@@ -3718,7 +3720,7 @@ void GetAbilityIconComplete(napi_env env, napi_status status, void *data)
+     napi_value result[ARGS_SIZE_TWO] = {0};
+     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, UNSUPPORTED_FEATURE_ERRCODE, &result[0]));
+     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env,
+-        UNSUPPORTED_FEATURE_MESSAGE.c_str(), NAPI_AUTO_LENGTH, &result[1]));
++        UNSUPPORTED_FEATURE_MESSAGE, NAPI_AUTO_LENGTH, &result[1]));
+     CommonFunc::NapiReturnDeferred<AbilityIconCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+     APP_LOGD("NAPI end");
+ }

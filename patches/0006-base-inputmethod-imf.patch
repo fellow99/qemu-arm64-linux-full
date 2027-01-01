@@ -1,0 +1,39 @@
+diff --git a/base/inputmethod/imf/frameworks/native/inputmethod_ability/include/window_change_listener_impl.h b/base/inputmethod/imf/frameworks/native/inputmethod_ability/include/window_change_listener_impl.h
+index b3e5d8be..c70aa18b 100644
+--- a/base/inputmethod/imf/frameworks/native/inputmethod_ability/include/window_change_listener_impl.h
++++ b/base/inputmethod/imf/frameworks/native/inputmethod_ability/include/window_change_listener_impl.h
+@@ -18,7 +18,7 @@
+ #include <functional>
+ 
+ #include "panel_status_listener.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace MiscServices {
+diff --git a/base/inputmethod/imf/services/adapter/window_adapter/include/window_adapter.h b/base/inputmethod/imf/services/adapter/window_adapter/include/window_adapter.h
+index ba43c49e..c2147ea0 100644
+--- a/base/inputmethod/imf/services/adapter/window_adapter/include/window_adapter.h
++++ b/base/inputmethod/imf/services/adapter/window_adapter/include/window_adapter.h
+@@ -20,7 +20,7 @@
+ #include <mutex>
+ #include <set>
+ #include <tuple>
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_display_changed_listener.h"
+ namespace OHOS {
+ namespace MiscServices {
+diff --git a/base/inputmethod/imf/services/adapter/window_adapter/src/window_adapter.cpp b/base/inputmethod/imf/services/adapter/window_adapter/src/window_adapter.cpp
+index 51805a75..9479d402 100644
+--- a/base/inputmethod/imf/services/adapter/window_adapter/src/window_adapter.cpp
++++ b/base/inputmethod/imf/services/adapter/window_adapter/src/window_adapter.cpp
+@@ -21,7 +21,7 @@
+ #include <thread>
+ 
+ #include "global.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ 
+ namespace OHOS {

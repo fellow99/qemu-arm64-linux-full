@@ -1,0 +1,56 @@
+diff --git a/developtools/hdc/src/daemon/etc/hdc.para b/developtools/hdc/src/daemon/etc/hdc.para
+index 2c280d82..f79d6a77 100644
+--- a/developtools/hdc/src/daemon/etc/hdc.para
++++ b/developtools/hdc/src/daemon/etc/hdc.para
+@@ -13,5 +13,5 @@
+ 
+ const.hdc.version = "Ver: 3.2.0c"
+ persist.hdc.mode.usb = "disable"
+-persist.hdc.mode.tcp = "disable"
++persist.hdc.mode.tcp = "enable"
+ persist.hdc.mode.uart = "disable"
+diff --git a/developtools/hdc/src/daemon/etc/hdc.root.para b/developtools/hdc/src/daemon/etc/hdc.root.para
+index e934c07c..f79d6a77 100644
+--- a/developtools/hdc/src/daemon/etc/hdc.root.para
++++ b/developtools/hdc/src/daemon/etc/hdc.root.para
+@@ -12,6 +12,6 @@
+ # limitations under the License.
+ 
+ const.hdc.version = "Ver: 3.2.0c"
+-persist.hdc.mode.usb = "enable"
+-persist.hdc.mode.tcp = "disable"
++persist.hdc.mode.usb = "disable"
++persist.hdc.mode.tcp = "enable"
+ persist.hdc.mode.uart = "disable"
+diff --git a/developtools/hdc/src/daemon/etc/hdcd.cfg b/developtools/hdc/src/daemon/etc/hdcd.cfg
+index e80e40ea..594bb6de 100644
+--- a/developtools/hdc/src/daemon/etc/hdcd.cfg
++++ b/developtools/hdc/src/daemon/etc/hdcd.cfg
+@@ -128,9 +128,9 @@
+                 "ohos.permission.INSTALL_ALLOW_DOWNGRADE"
+             ],
+             "sandbox" : 0,
+-            "start-mode" : "condition",
++            "start-mode" : "boot",
+             "secon" : "u:r:hdcd:s0",
+-            "disabled" : 1
++            "disabled" : 0
+         }
+     ]
+ }
+diff --git a/developtools/hdc/src/daemon/etc/hdcd.root.cfg b/developtools/hdc/src/daemon/etc/hdcd.root.cfg
+index ae19f598..50b28646 100644
+--- a/developtools/hdc/src/daemon/etc/hdcd.root.cfg
++++ b/developtools/hdc/src/daemon/etc/hdcd.root.cfg
+@@ -159,9 +159,9 @@
+                 "ohos.permission.START_INVISIBLE_ABILITY"
+             ],
+             "sandbox" : 0,
+-            "start-mode" : "condition",
++            "start-mode" : "boot",
+             "secon" : "u:r:su:s0",
+-            "disabled" : 1
++            "disabled" : 0
+         }
+     ]
+ }

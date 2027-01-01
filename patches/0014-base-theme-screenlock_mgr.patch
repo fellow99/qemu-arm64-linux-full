@@ -1,0 +1,61 @@
+diff --git a/base/theme/screenlock_mgr/services/src/screenlock_system_ability.cpp b/base/theme/screenlock_mgr/services/src/screenlock_system_ability.cpp
+index 8660707..73e52cf 100644
+--- a/base/theme/screenlock_mgr/services/src/screenlock_system_ability.cpp
++++ b/base/theme/screenlock_mgr/services/src/screenlock_system_ability.cpp
+@@ -574,7 +574,7 @@ int32_t ScreenLockSystemAbility::UnlockInner(const sptr<ScreenLockCallbackInterf
+     {
+         std::lock_guard<std::mutex> slm(screenLockMutex_);
+         auto iter = isScreenlockedMap_.find(userId);
+-        isScreenLocked = iter != isScreenlockedMap_.end() ? iter->second : true;
++        isScreenLocked = iter != isScreenlockedMap_.end() ? iter->second : false;
+     }
+     if (!isScreenLocked && WatchAppLockManager::GetInstance().IsPaymentApp()) {
+         auto watchUnlockResult = WatchAppLockManager::GetInstance().unlockScreen(IsScreenLocked());
+@@ -653,15 +653,15 @@ bool ScreenLockSystemAbility::IsScreenLocked()
+     auto iter = isScreenlockedMap_.find(userId);
+ #ifdef SUPPORT_WEAR_PAYMENT_APP
+     if (WatchAppLockManager::GetInstance().IsPaymentApp()) {
+-        bool isScreenLocked = iter != isScreenlockedMap_.end() ? iter->second : true;
++        bool isScreenLocked = iter != isScreenlockedMap_.end() ? iter->second : false;
+         return WatchAppLockManager::GetInstance().IsScreenLocked(isScreenLocked);
+     }
+ #endif // SUPPORT_WEAR_PAYMENT_APP
+     if (iter != isScreenlockedMap_.end()) {
+         return iter->second;
+     } else {
+-        SCLOCK_HILOGE("The IsScreenLocked is not set. userId=%{public}d, default screenLocked: true", userId);
+-        return true;
++        SCLOCK_HILOGE("The IsScreenLocked is not set. userId=%{public}d, default screenLocked: false", userId);
++        return false;
+     }
+ }
+ 
+@@ -677,8 +677,8 @@ int32_t ScreenLockSystemAbility::IsLockedWithUserId(int32_t userId, bool &isLock
+         isLocked = iter->second;
+         return E_SCREENLOCK_OK;
+     } else {
+-        isLocked = true;
+-        SCLOCK_HILOGE("IsLockedWithUserId userId is not set. userId=%{public}d, default screenLocked: true", userId);
++        isLocked = false;
++        SCLOCK_HILOGE("IsLockedWithUserId userId is not set. userId=%{public}d, default screenLocked: false", userId);
+         return E_SCREENLOCK_USER_ID_INVALID;
+     }
+ }
+@@ -1059,7 +1059,7 @@ void ScreenLockSystemAbility::LockScreenEvent(int stateResult)
+     int32_t userId = 0;
+     if (stateResult == ScreenChange::SCREEN_SUCC) {
+         userId = GetUserIdFromCallingUid();
+-        SetScreenlocked(true, userId);
++        SetScreenlocked(false, userId);
+     }
+     std::lock_guard<std::mutex> autoLock(lockListenerMutex_);
+     if (lockVecListeners_.size()) {
+@@ -1218,7 +1218,7 @@ void ScreenLockSystemAbility::AuthStateInit(const int32_t userId)
+     std::lock_guard<std::mutex> screenStateLock(screenLockMutex_);
+     auto lockIter = isScreenlockedMap_.find(userId);
+     if (lockIter == isScreenlockedMap_.end()) {
+-        isScreenlockedMap_.insert(std::make_pair(userId, true));
++        isScreenlockedMap_.insert(std::make_pair(userId, false));
+     }
+ }
+ 

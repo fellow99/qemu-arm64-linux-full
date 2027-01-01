@@ -1,0 +1,126 @@
+diff --git a/base/hiviewdfx/hidumper/frameworks/native/include/executor/cjheap_memory_dumper.h b/base/hiviewdfx/hidumper/frameworks/native/include/executor/cjheap_memory_dumper.h
+index 6760e8f..74a16d2 100644
+--- a/base/hiviewdfx/hidumper/frameworks/native/include/executor/cjheap_memory_dumper.h
++++ b/base/hiviewdfx/hidumper/frameworks/native/include/executor/cjheap_memory_dumper.h
+@@ -18,7 +18,6 @@
+ #include <string>
+ #include <memory>
+ #include "hidumper_executor.h"
+-#include "app_cjheap_mem_info.h"
+ #include "memory/dump_cjheap_info.h"
+ 
+ namespace OHOS {
+diff --git a/base/hiviewdfx/hidumper/frameworks/native/include/executor/jsheap_memory_dumper.h b/base/hiviewdfx/hidumper/frameworks/native/include/executor/jsheap_memory_dumper.h
+index bc7a0ca..33eaf3e 100644
+--- a/base/hiviewdfx/hidumper/frameworks/native/include/executor/jsheap_memory_dumper.h
++++ b/base/hiviewdfx/hidumper/frameworks/native/include/executor/jsheap_memory_dumper.h
+@@ -18,7 +18,6 @@
+ #include <string>
+ #include <memory>
+ #include "hidumper_executor.h"
+-#include "app_jsheap_mem_info.h"
+ #include "memory/dump_jsheap_info.h"
+ 
+ namespace OHOS {
+diff --git a/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_cjheap_info.h b/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_cjheap_info.h
+index 3ee1ae7..dd77f72 100644
+--- a/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_cjheap_info.h
++++ b/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_cjheap_info.h
+@@ -22,7 +22,19 @@
+ #endif
+ #include "iservice_registry.h"
+ #include "system_ability_definition.h"
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+ #include "app_cjheap_mem_info.h"
++#else
++namespace OHOS {
++namespace AppExecFwk {
++struct CjHeapDumpInfo {
++    bool needGc = false;
++    bool needSnapshot = false;
++    uint32_t pid = 0;
++};
++} // namespace AppExecFwk
++} // namespace OHOS
++#endif
+ 
+ namespace OHOS {
+ namespace HiviewDFX {
+diff --git a/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_jsheap_info.h b/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_jsheap_info.h
+index c7a8a03..2a4444b 100644
+--- a/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_jsheap_info.h
++++ b/base/hiviewdfx/hidumper/frameworks/native/include/executor/memory/dump_jsheap_info.h
+@@ -22,7 +22,22 @@
+ #endif
+ #include "iservice_registry.h"
+ #include "system_ability_definition.h"
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+ #include "app_jsheap_mem_info.h"
++#else
++namespace OHOS {
++namespace AppExecFwk {
++struct JsHeapDumpInfo {
++    bool needGc = false;
++    bool needSnapshot = false;
++    bool needLeakobj = false;
++    bool needBinary = false;
++    uint32_t pid = 0;
++    uint32_t tid = 0;
++};
++} // namespace AppExecFwk
++} // namespace OHOS
++#endif
+ 
+ namespace OHOS {
+ namespace HiviewDFX {
+diff --git a/base/hiviewdfx/hidumper/frameworks/native/src/executor/ipc_stat_dumper.cpp b/base/hiviewdfx/hidumper/frameworks/native/src/executor/ipc_stat_dumper.cpp
+index bfba089..7d3c727 100644
+--- a/base/hiviewdfx/hidumper/frameworks/native/src/executor/ipc_stat_dumper.cpp
++++ b/base/hiviewdfx/hidumper/frameworks/native/src/executor/ipc_stat_dumper.cpp
+@@ -19,12 +19,16 @@
+ #include <thread>
+ #include <unistd.h>
+ 
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+ #include "app_mgr_client.h"
++#endif
+ #include "dump_common_utils.h"
+ #include "dump_utils.h"
+ #include "file_ex.h"
+ #include "idevmgr_hdi.h"
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+ #include "running_process_info.h"
++#endif
+ #include "securec.h"
+ #include "system_ability_definition.h"
+ 
+@@ -32,8 +36,10 @@ namespace OHOS {
+ namespace HiviewDFX {
+ const int SAMGR_SA_ID = 0;
+ 
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+ using AppExecFwk::RunningProcessInfo;
+ using AppExecFwk::AppMgrClient;
++#endif
+ using StringMatrix = std::shared_ptr<std::vector<std::vector<std::string>>>;
+ 
+ IPCStatDumper::IPCStatDumper()
+@@ -103,6 +109,7 @@ bool IPCStatDumper::CheckPidIsSa(const sptr<ISystemAbilityManager> &sam, std::ve
+ bool IPCStatDumper::CheckPidIsApp(const sptr<ISystemAbilityManager> &sam, std::vector<std::string> &args,
+                                   sptr<IRemoteObject> &sa)
+ {
++#ifdef HIDUMPER_ABILITY_RUNTIME_ENABLE
+     if (sam == nullptr) {
+         DUMPER_HILOGE(MODULE_SERVICE, "get samgr fail!");
+         return false;
+@@ -130,6 +137,10 @@ bool IPCStatDumper::CheckPidIsApp(const sptr<ISystemAbilityManager> &sam, std::v
+ 
+     sa = sam->CheckSystemAbility(APP_MGR_SERVICE_ID);
+     return true;
++#else
++    (void)sam; (void)args; (void)sa;
++    return false;
++#endif
+ }
+ 
+ bool IPCStatDumper::CheckPidIsDriver(const sptr<ISystemAbilityManager> &sam, std::vector<std::string> &args,

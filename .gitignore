@@ -22,3 +22,8 @@
 *~
 .DS_Store
 Thumbs.db
+
+# Patch rejects / editor backups
+*.orig
+*.rej
+*.bak

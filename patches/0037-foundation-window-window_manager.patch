@@ -1,0 +1,1068 @@
+diff --git a/foundation/window/window_manager/extension/window_extension/include/js_window_extension.h b/foundation/window/window_manager/extension/window_extension/include/js_window_extension.h
+index 4a45e22b64..4997379253 100644
+--- a/foundation/window/window_manager/extension/window_extension/include/js_window_extension.h
++++ b/foundation/window/window_manager/extension/window_extension/include/js_window_extension.h
+@@ -20,7 +20,7 @@
+ #include <js_runtime_utils.h>
+ 
+ #include "js_window_extension_context.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_extension.h"
+ #include "window_extension_stub.h"
+ #include "window_extension_stub_impl.h"
+diff --git a/foundation/window/window_manager/extension/window_extension/include/js_window_extension_context.h b/foundation/window/window_manager/extension/window_extension/include/js_window_extension_context.h
+index e20a1dae73..6d8392dea8 100644
+--- a/foundation/window/window_manager/extension/window_extension/include/js_window_extension_context.h
++++ b/foundation/window/window_manager/extension/window_extension/include/js_window_extension_context.h
+@@ -21,7 +21,7 @@
+ #include <extension_context.h>
+ #include <native_engine/native_engine.h>
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_extension_context.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/extension/window_extension/include/window_extension_stub_impl.h b/foundation/window/window_manager/extension/window_extension/include/window_extension_stub_impl.h
+index 6e942fce5e..ef5745cf64 100644
+--- a/foundation/window/window_manager/extension/window_extension/include/window_extension_stub_impl.h
++++ b/foundation/window/window_manager/extension/window_extension/include/window_extension_stub_impl.h
+@@ -19,7 +19,7 @@
+ #include <mutex>
+ #include <string>
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_extension_stub.h"
+ #include "window_extension_client_interface.h"
+ #include "wm_common.h"
+diff --git a/foundation/window/window_manager/extension/window_extension/include/zidl/window_extension_interface.h b/foundation/window/window_manager/extension/window_extension/include/zidl/window_extension_interface.h
+index 7410c90746..992418e0f0 100644
+--- a/foundation/window/window_manager/extension/window_extension/include/zidl/window_extension_interface.h
++++ b/foundation/window/window_manager/extension/window_extension/include/zidl/window_extension_interface.h
+@@ -19,7 +19,7 @@
+ #include <iremote_broker.h>
+ #include <refbase.h>
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_extension_client_interface.h"
+ #include "wm_common.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/innerkits/wm/extension_window.h b/foundation/window/window_manager/interfaces/innerkits/wm/extension_window.h
+index 7861c11931..5152089e4e 100644
+--- a/foundation/window/window_manager/interfaces/innerkits/wm/extension_window.h
++++ b/foundation/window/window_manager/interfaces/innerkits/wm/extension_window.h
+@@ -20,7 +20,7 @@
+ #include <optional>
+ #include <shared_mutex>
+ #include "wm_common.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_client.h b/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_client.h
+index 4edaa889ab..8b4f1f764d 100644
+--- a/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_client.h
++++ b/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_client.h
+@@ -16,7 +16,7 @@
+ #ifndef OHOS_ROSEN_WINDOW_INPUT_INTERCEPT_CLINET_H
+ #define OHOS_ROSEN_WINDOW_INPUT_INTERCEPT_CLINET_H
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_input_intercept_consumer.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_consumer.h b/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_consumer.h
+index 80436ae5a4..87670aa3b9 100644
+--- a/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_consumer.h
++++ b/foundation/window/window_manager/interfaces/innerkits/wm/window_input_intercept_consumer.h
+@@ -15,7 +15,7 @@
+ 
+ #ifndef OHOS_ROSEN_WINDOW_INPUT_INTERCEPT_CONSUMER_H
+ #define OHOS_ROSEN_WINDOW_INPUT_INTERCEPT_CONSUMER_H
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/innerkits/wm/window_input_redistribute_client.h b/foundation/window/window_manager/interfaces/innerkits/wm/window_input_redistribute_client.h
+index aea75819dd..b2e8f4cb29 100644
+--- a/foundation/window/window_manager/interfaces/innerkits/wm/window_input_redistribute_client.h
++++ b/foundation/window/window_manager/interfaces/innerkits/wm/window_input_redistribute_client.h
+@@ -16,7 +16,7 @@
+ #ifndef OHOS_ROSEN_WINDOW_INPUT_REDISTRIBUTE_CLIENT_H
+ #define OHOS_ROSEN_WINDOW_INPUT_REDISTRIBUTE_CLIENT_H
+ 
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/innerkits/wm/window_manager.h b/foundation/window/window_manager/interfaces/innerkits/wm/window_manager.h
+index ffa5653337..7ecd27d388 100644
+--- a/foundation/window/window_manager/interfaces/innerkits/wm/window_manager.h
++++ b/foundation/window/window_manager/interfaces/innerkits/wm/window_manager.h
+@@ -26,7 +26,7 @@
+ #include "dm_common.h"
+ #include "focus_change_info.h"
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_drawing_content_info.h"
+ #include "window_pid_visibility_info.h"
+ #include "window_visibility_info.h"
+diff --git a/foundation/window/window_manager/interfaces/innerkits/wm/window_scene.h b/foundation/window/window_manager/interfaces/innerkits/wm/window_scene.h
+index a2975e1e08..d649eb38d9 100644
+--- a/foundation/window/window_manager/interfaces/innerkits/wm/window_scene.h
++++ b/foundation/window/window_manager/interfaces/innerkits/wm/window_scene.h
+@@ -18,7 +18,7 @@
+ 
+ #include <mutex>
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_option.h"
+ #include "wm_common.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_embeddable_window_stage.h b/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_embeddable_window_stage.h
+index 0736861dd0..d27f6e03e3 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_embeddable_window_stage.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_embeddable_window_stage.h
+@@ -18,7 +18,7 @@
+ 
+ #include "ani.h"
+ #include "session_info.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_listener.h b/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_listener.h
+index 98433102cc..1479398171 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_listener.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_listener.h
+@@ -23,7 +23,7 @@
+ #include "class_var_definition.h"
+ #include "event_handler.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager.h"
+ #include "wm_common.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_register_manager.h b/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_register_manager.h
+index 6603d3378a..b8dc804bd1 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_register_manager.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window_register_manager.h
+@@ -21,7 +21,7 @@
+ #include "ani.h"
+ #include "ani_extension_window_listener.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_controller.h b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_controller.h
+index c65c9ee711..72a19d3f84 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_controller.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_controller.h
+@@ -24,7 +24,7 @@
+ #include "pixel_map.h"
+ #include "pixel_map_taihe_ani.h"
+ #include "ani_common_want.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "color_parser.h"
+ #include "permission.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_listener.h b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_listener.h
+index afac4f104f..6489449b96 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_listener.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_listener.h
+@@ -20,7 +20,7 @@
+ #include <mutex>
+ 
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "event_handler.h"
+ 
+ #include "floating_ball_interface.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_utils.h b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_utils.h
+index a5be1162db..139af911ed 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_utils.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/include/ani_fb_window_utils.h
+@@ -17,7 +17,7 @@
+ #define ANI_FB_WINDOW_UTILS_H
+ 
+ #include "ani.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "js_runtime_utils.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/src/ani_fb_window_utils.cpp b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/src/ani_fb_window_utils.cpp
+index 68792e4f53..8a2af7960a 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/src/ani_fb_window_utils.cpp
++++ b/foundation/window/window_manager/interfaces/kits/ani/floating_ball/floating_ball_ani/src/ani_fb_window_utils.cpp
+@@ -16,7 +16,7 @@
+ #include <string>
+ 
+ #include "ani.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ #include "wm_common.h"
+ #include "window_manager_hilog.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/BUILD.gn b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/BUILD.gn
+index c30dd26cac..fc39c96e18 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/BUILD.gn
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/BUILD.gn
+@@ -69,6 +69,7 @@ ohos_shared_library("windowstageani_kit") {
+     "../../../../utils:libwmutil_base",
+     "../../../../window_scene/interfaces/innerkits:libwsutils",
+     "../../../../wm:libwm",
++    "../../../../dm:libdm",
+   ]
+ 
+   external_deps = [
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_transition_controller.h b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_transition_controller.h
+index 5106ffbdde..9647972643 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_transition_controller.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_transition_controller.h
+@@ -19,7 +19,7 @@
+ #include "ani.h"
+ #include "ani_window.h"
+ #include "event_handler.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window.h b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window.h
+index 61238585f9..997d6e5496 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window.h
+@@ -20,7 +20,7 @@
+ 
+ #include "ani.h"
+ #include "ani_window_register_manager.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_animation_common.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_listener.h b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_listener.h
+index 959b5a1555..b4165aed3d 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_listener.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_listener.h
+@@ -23,7 +23,7 @@
+ #include "class_var_definition.h"
+ #include "event_handler.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager.h"
+ #include "wm_common.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_manager.h b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_manager.h
+index 5e07a4fca9..bfa802a89f 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_manager.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_manager.h
+@@ -18,7 +18,7 @@
+ 
+ #include "ani.h"
+ #include "ani_window_register_manager.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_register_manager.h b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_register_manager.h
+index 6a29291999..fc89188d93 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_register_manager.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_register_manager.h
+@@ -21,7 +21,7 @@
+ 
+ #include "ani_window_listener.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_utils.h b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_utils.h
+index f2a3c1c411..9d7ac0224d 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_utils.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_utils.h
+@@ -22,7 +22,7 @@
+ #include "js_window.h"
+ #include "native_engine/native_engine.h"
+ #include "native_engine/native_value.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ #ifndef WINDOW_PREVIEW
+ #include "window_manager.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/idl_window_common.h b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/idl_window_common.h
+index 2ceb7cebbd..be47e9f3fb 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/idl_window_common.h
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include/idl_window_common.h
+@@ -16,7 +16,7 @@
+ #ifndef OHOS_IDL_WINDOW_COMMOH_H
+ #define OHOS_IDL_WINDOW_COMMOH_H
+ 
+-#include "window.h"
++#include "wm/window.h"
+ 
+ class IdlWindowCommon {
+     static virtual OH_WINDOW_Rect ConvertToIdlWindowRect(OHOS::Rosen::Rect rect) = 0;
+diff --git a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_manager.cpp b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_manager.cpp
+index 72d1961b9b..5bcbdfa28e 100644
+--- a/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_manager.cpp
++++ b/foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_manager.cpp
+@@ -28,6 +28,7 @@
+ #include "pixel_map_taihe_ani.h"
+ #include "singleton_container.h"
+ #include "sys_cap_util.h"
++#include "display_manager.h"
+ #include "window_manager.h"
+ #include "window_manager_hilog.h"
+ #include "window_scene.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_impl.h b/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_impl.h
+index 2ac8c6548b..23fd67a168 100644
+--- a/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_impl.h
++++ b/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_impl.h
+@@ -18,7 +18,7 @@
+ 
+ #include "ffi_remote_data.h"
+ #include "pixel_map.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_utils.h"
+ #include "window_register_manager.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_listener.h b/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_listener.h
+index 4b9fb010d7..28468c6c24 100644
+--- a/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_listener.h
++++ b/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_listener.h
+@@ -18,7 +18,7 @@
+ 
+ #include "event_handler.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager.h"
+ #include "window_utils.h"
+ #include "wm_common.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_manager_impl.h b/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_manager_impl.h
+index 9ba66ab415..f49aedab8b 100644
+--- a/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_manager_impl.h
++++ b/foundation/window/window_manager/interfaces/kits/cj/window_runtime/window_manager_impl.h
+@@ -16,7 +16,7 @@
+ #ifndef WINDOW_MANAGER_IMPL_H
+ #define WINDOW_MANAGER_IMPL_H
+  
+-#include "window.h"
++#include "wm/window.h"
+  
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/embeddable_window_stage/js_embeddable_window_stage.h b/foundation/window/window_manager/interfaces/kits/napi/embeddable_window_stage/js_embeddable_window_stage.h
+index d1b477af50..42b4eb8dd0 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/embeddable_window_stage/js_embeddable_window_stage.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/embeddable_window_stage/js_embeddable_window_stage.h
+@@ -22,7 +22,7 @@
+ #include "native_engine/native_value.h"
+ #include "js_extension_window_register_manager.h"
+ #include "session_info.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_listener.h b/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_listener.h
+index f98eb472cf..084999c82b 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_listener.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_listener.h
+@@ -23,7 +23,7 @@
+ #include "native_engine/native_engine.h"
+ #include "native_engine/native_value.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager.h"
+ #include "wm_common.h"
+ #include "js_extension_window_utils.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_register_manager.h b/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_register_manager.h
+index 6b1f254335..dce0dc56c6 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_register_manager.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_register_manager.h
+@@ -23,7 +23,7 @@
+ #include "native_engine/native_reference.h"
+ #include "native_engine/native_value.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_utils.h b/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_utils.h
+index babda695df..6be0249724 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_utils.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/extension_window/js_extension_window_utils.h
+@@ -20,7 +20,7 @@
+ #include "js_runtime_utils.h"
+ #include "native_engine/native_engine.h"
+ #include "native_engine/native_value.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_option.h"
+ #include "wm_common.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/floating_ball_napi/js_fb_utils.cpp b/foundation/window/window_manager/interfaces/kits/napi/floating_ball_napi/js_fb_utils.cpp
+index 802c67bd91..40d7dd123a 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/floating_ball_napi/js_fb_utils.cpp
++++ b/foundation/window/window_manager/interfaces/kits/napi/floating_ball_napi/js_fb_utils.cpp
+@@ -16,7 +16,7 @@
+ #include "js_fb_utils.h"
+ 
+ #include <string>
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ #include "window_manager_hilog.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.cpp b/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.cpp
+index 9a92c1c3c7..003acbb19d 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.cpp
++++ b/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.cpp
+@@ -16,7 +16,7 @@
+ #include "js_pip_utils.h"
+ 
+ #include <string>
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ #include "window_manager_hilog.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.h b/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.h
+index 94b436012c..c84717dee0 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_utils.h
+@@ -17,7 +17,7 @@
+ #define OHOS_JS_PIP_UTILS_H
+ 
+ #include "js_runtime_utils.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_window_manager.cpp b/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_window_manager.cpp
+index f32f1ccae3..7886190323 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_window_manager.cpp
++++ b/foundation/window/window_manager/interfaces/kits/napi/picture_in_picture_napi/js_pip_window_manager.cpp
+@@ -19,7 +19,7 @@
+ #include "js_pip_utils.h"
+ #include "js_runtime_utils.h"
+ #include "window_manager_hilog.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "xcomponent_controller.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.cpp b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.cpp
+index 3aa3d9de38..be9b80b79a 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.cpp
++++ b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.cpp
+@@ -15,7 +15,7 @@
+ 
+ #include "js_transition_controller.h"
+ #include "js_runtime_utils.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_helper.h"
+ #include "window_manager_hilog.h"
+ #include "window_option.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.h b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.h
+index 9ff35f6f18..ed048eab62 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_transition_controller.h
+@@ -18,7 +18,7 @@
+ 
+ #include "native_engine/native_engine.h"
+ #include "native_engine/native_value.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.cpp b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.cpp
+index d6a109ef2a..d41bff53e2 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.cpp
++++ b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.cpp
+@@ -26,7 +26,7 @@
+ #include "js_err_utils.h"
+ #include "js_window_animation_utils.h"
+ #include "js_window_utils.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_helper.h"
+ #include "window_manager_hilog.h"
+ #include "window_option.h"
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.h b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.h
+index bc9403414b..75753814b8 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window.h
+@@ -27,7 +27,7 @@
+ #include "js_window_utils.h"
+ #include "native_engine/native_engine.h"
+ #include "native_engine/native_value.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h
+index f551996ffc..87722dc18c 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h
+@@ -24,7 +24,7 @@
+ #include "native_engine/native_engine.h"
+ #include "native_engine/native_value.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager.h"
+ #include "wm_common.h"
+ 
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h
+index 974be26543..98da7af6ab 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h
+@@ -22,7 +22,7 @@
+ #include "native_engine/native_reference.h"
+ #include "native_engine/native_value.h"
+ #include "refbase.h"
+-#include "window.h"
++#include "wm/window.h"
+ namespace OHOS {
+ namespace Rosen {
+ enum class RegisterListenerType : uint32_t {
+diff --git a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.h b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.h
+index f93dcf28e4..60441f8b18 100644
+--- a/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.h
++++ b/foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi/js_window_utils.h
+@@ -20,7 +20,7 @@
+ #include "js_runtime_utils.h"
+ #include "native_engine/native_engine.h"
+ #include "native_engine/native_value.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ #ifndef WINDOW_PREVIEW
+ #include "window_manager.h"
+diff --git a/foundation/window/window_manager/utils/include/window_transition_info.h b/foundation/window/window_manager/utils/include/window_transition_info.h
+index c1a48f367e..12f65ff77d 100644
+--- a/foundation/window/window_manager/utils/include/window_transition_info.h
++++ b/foundation/window/window_manager/utils/include/window_transition_info.h
+@@ -15,14 +15,11 @@
+ 
+ #ifndef OHOS_ROSEN_WINDOW_TRANSITION_INFO_H
+ #define OHOS_ROSEN_WINDOW_TRANSITION_INFO_H
+-#ifndef SUPPORT_GRAPHICS
+-#define SUPPORT_GRAPHICS
+-#endif
+ #include <iremote_object.h>
+ #include <string>
+ 
+ #include "ability_info.h"
+-#include "window_info.h"
++#include "../../../../ability/ability_runtime/interfaces/inner_api/ability_manager/include/window_info.h"
+ #include "wm_common.h"
+ #include "wm_common_inner.h"
+ 
+diff --git a/foundation/window/window_manager/utils/src/window_transition_info.cpp b/foundation/window/window_manager/utils/src/window_transition_info.cpp
+index b532ece842..9ad66e52f7 100644
+--- a/foundation/window/window_manager/utils/src/window_transition_info.cpp
++++ b/foundation/window/window_manager/utils/src/window_transition_info.cpp
+@@ -13,6 +13,9 @@
+  * limitations under the License.
+  */
+ 
++#ifndef SUPPORT_GRAPHICS
++#define SUPPORT_GRAPHICS
++#endif
+ #include "window_transition_info.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/window_scene/session/host/include/move_drag_controller.h b/foundation/window/window_manager/window_scene/session/host/include/move_drag_controller.h
+index 1409373119..1547dfa669 100644
+--- a/foundation/window/window_manager/window_scene/session/host/include/move_drag_controller.h
++++ b/foundation/window/window_manager/window_scene/session/host/include/move_drag_controller.h
+@@ -26,7 +26,7 @@
+ #include "move_resampler.h"
+ #include "property/rs_properties_def.h"
+ #include "screen_manager.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "ws_common_inner.h"
+ 
+ namespace OHOS::MMI {
+diff --git a/foundation/window/window_manager/window_scene/session/host/src/move_drag_controller.cpp b/foundation/window/window_manager/window_scene/session/host/src/move_drag_controller.cpp
+index 33fcc8b6a3..d8d2492a94 100644
+--- a/foundation/window/window_manager/window_scene/session/host/src/move_drag_controller.cpp
++++ b/foundation/window/window_manager/window_scene/session/host/src/move_drag_controller.cpp
+@@ -222,7 +222,9 @@ void MoveDragController::SetStartMoveFlag(bool flag)
+     if (!isStartMove_) {
+         ClearSpecifyMoveStartDisplay();
+     }
++#ifdef RES_SCHED_ENABLE
+     ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_MOVE_WINDOW, flag);
++#endif
+     TLOGI(WmsLogTag::WMS_LAYOUT, "isStartMove:%{public}d, id:%{public}d", isStartMove_, persistentId_);
+ }
+ 
+@@ -742,7 +744,9 @@ bool MoveDragController::HandleDragStart(const std::shared_ptr<MMI::PointerEvent
+         return false;
+     }
+ 
++#ifdef RES_SCHED_ENABLE
+     ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, true);
++#endif
+ 
+     moveDragProperty_.originalRect_ = SessionUtils::AdjustRectByAspectRatio(
+         moveDragProperty_.originalRect_, limits_, decoration_, aspectRatio_);
+@@ -788,7 +792,9 @@ bool MoveDragController::HandleDragEnd(const std::shared_ptr<MMI::PointerEvent>&
+     moveDragEndDisplayId_ = isInOriginalDisplay ?
+         moveDragStartDisplayId_ : static_cast<DisplayId>(pointerEvent->GetTargetDisplayId());
+ 
++#ifdef RES_SCHED_ENABLE
+     ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
++#endif
+     NotifyWindowInputPidChange(isStartDrag_);
+ 
+     UpdateTargetRectOnDragEvent(pointerEvent, SizeChangeReason::DRAG_END);
+@@ -803,7 +809,9 @@ void MoveDragController::MoveDragInterrupted(bool resetPosition)
+     hasPointDown_ = false;
+     if (GetStartDragFlag()) {
+         SetStartDragFlag(false);
++#ifdef RES_SCHED_ENABLE
+         ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
++#endif
+         NotifyWindowInputPidChange(isStartDrag_);
+     };
+     if (GetStartMoveFlag()) {
+diff --git a/foundation/window/window_manager/window_scene/session/host/src/scene_session.cpp b/foundation/window/window_manager/window_scene/session/host/src/scene_session.cpp
+index 8e108da0af..ca36750883 100644
+--- a/foundation/window/window_manager/window_scene/session/host/src/scene_session.cpp
++++ b/foundation/window/window_manager/window_scene/session/host/src/scene_session.cpp
+@@ -61,7 +61,9 @@
+ #include "window_helper.h"
+ #include "window_manager_hilog.h"
+ #include "wm_math.h"
++#ifdef POWER_MANAGER_ENABLE
+ #include <running_lock.h>
++#endif
+ #include "screen_manager.h"
+ #include "screen.h"
+ #include "fold_screen_state_internel.h"
+diff --git a/foundation/window/window_manager/window_scene/session_manager/src/scene_session_manager.cpp b/foundation/window/window_manager/window_scene/session_manager/src/scene_session_manager.cpp
+index 0f74a1a4c8..ad02aeaf29 100644
+--- a/foundation/window/window_manager/window_scene/session_manager/src/scene_session_manager.cpp
++++ b/foundation/window/window_manager/window_scene/session_manager/src/scene_session_manager.cpp
+@@ -50,7 +50,7 @@
+ #endif
+ 
+ #include "anomaly_detection.h"
+-#include "color_parser.h"
++#include "../../../utils/include/color_parser.h"
+ #include "common/include/fold_screen_state_internel.h"
+ #include "common/include/session_permission.h"
+ #include "display_manager.h"
+diff --git a/foundation/window/window_manager/wm/include/extension_window_impl.h b/foundation/window/window_manager/wm/include/extension_window_impl.h
+index 31c307fade..32484f4d0a 100644
+--- a/foundation/window/window_manager/wm/include/extension_window_impl.h
++++ b/foundation/window/window_manager/wm/include/extension_window_impl.h
+@@ -20,7 +20,7 @@
+ #include <optional>
+ #include <shared_mutex>
+ #include "extension_window.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/wm/include/floating_ball_controller.h b/foundation/window/window_manager/wm/include/floating_ball_controller.h
+index c98e56fa0f..0fa94d956e 100644
+--- a/foundation/window/window_manager/wm/include/floating_ball_controller.h
++++ b/foundation/window/window_manager/wm/include/floating_ball_controller.h
+@@ -18,7 +18,7 @@
+  
+ #include <refbase.h>
+ #include <ability_context.h>
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ #include "floating_ball_option.h"
+ #include "floating_ball_interface.h"
+diff --git a/foundation/window/window_manager/wm/include/floating_ball_manager.h b/foundation/window/window_manager/wm/include/floating_ball_manager.h
+index 5aa3b7079f..d54089bdf8 100644
+--- a/foundation/window/window_manager/wm/include/floating_ball_manager.h
++++ b/foundation/window/window_manager/wm/include/floating_ball_manager.h
+@@ -17,7 +17,7 @@
+ #define OHOS_FLOATING_BALL_MANAGER_H
+  
+  
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ #include "floating_ball_controller.h"
+  
+diff --git a/foundation/window/window_manager/wm/include/gtx_input_event_sender.h b/foundation/window/window_manager/wm/include/gtx_input_event_sender.h
+index 4bf5d07731..f8bbbc9816 100644
+--- a/foundation/window/window_manager/wm/include/gtx_input_event_sender.h
++++ b/foundation/window/window_manager/wm/include/gtx_input_event_sender.h
+@@ -20,7 +20,7 @@
+ #include <atomic>
+ #include <algorithm>
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_input_channel.h"
+ #include "pointer_event.h"
+ 
+diff --git a/foundation/window/window_manager/wm/include/input_transfer_station.h b/foundation/window/window_manager/wm/include/input_transfer_station.h
+index 22bede238b..cc6e8bf05d 100644
+--- a/foundation/window/window_manager/wm/include/input_transfer_station.h
++++ b/foundation/window/window_manager/wm/include/input_transfer_station.h
+@@ -18,7 +18,7 @@
+ 
+ #include "input_manager.h"
+ #include "pointer_event.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_input_channel.h"
+ #include "wm_single_instance.h"
+ #include "vsync_station.h"
+diff --git a/foundation/window/window_manager/wm/include/load_intention_event.h b/foundation/window/window_manager/wm/include/load_intention_event.h
+index 7d1022670e..c3f91fd7d5 100644
+--- a/foundation/window/window_manager/wm/include/load_intention_event.h
++++ b/foundation/window/window_manager/wm/include/load_intention_event.h
+@@ -23,7 +23,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "ui_content.h"
+ #include "event_handler.h"
+ #include "window_manager_hilog.h"
+diff --git a/foundation/window/window_manager/wm/include/picture_in_picture_controller_base.h b/foundation/window/window_manager/wm/include/picture_in_picture_controller_base.h
+index 3036ae93be..efa78d96ec 100644
+--- a/foundation/window/window_manager/wm/include/picture_in_picture_controller_base.h
++++ b/foundation/window/window_manager/wm/include/picture_in_picture_controller_base.h
+@@ -25,7 +25,7 @@
+ #include "picture_in_picture_option.h"
+ #include "pip_report.h"
+ #include "xcomponent_controller.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/wm/include/picture_in_picture_manager.h b/foundation/window/window_manager/wm/include/picture_in_picture_manager.h
+index c92472e7d0..d1bba46f53 100644
+--- a/foundation/window/window_manager/wm/include/picture_in_picture_manager.h
++++ b/foundation/window/window_manager/wm/include/picture_in_picture_manager.h
+@@ -17,7 +17,7 @@
+ #define OHOS_PICTURE_IN_PICTURE_MANAGER_H
+ 
+ #include "picture_in_picture_controller.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/wm/include/root_scene.h b/foundation/window/window_manager/wm/include/root_scene.h
+index 35a98391d8..9875832ccb 100644
+--- a/foundation/window/window_manager/wm/include/root_scene.h
++++ b/foundation/window/window_manager/wm/include/root_scene.h
+@@ -19,7 +19,7 @@
+ #include <mutex>
+ 
+ #include "vsync_station.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_helper.h"
+ #include "ws_common.h"
+ 
+diff --git a/foundation/window/window_manager/wm/include/screen_scene.h b/foundation/window/window_manager/wm/include/screen_scene.h
+index aed4f0a051..7d6abf4d17 100644
+--- a/foundation/window/window_manager/wm/include/screen_scene.h
++++ b/foundation/window/window_manager/wm/include/screen_scene.h
+@@ -19,7 +19,7 @@
+ #include <mutex>
+ 
+ #include "vsync_station.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_helper.h"
+ 
+ typedef struct napi_env__* napi_env;
+diff --git a/foundation/window/window_manager/wm/include/static_call.h b/foundation/window/window_manager/wm/include/static_call.h
+index d5aac4304d..fcf63f7058 100644
+--- a/foundation/window/window_manager/wm/include/static_call.h
++++ b/foundation/window/window_manager/wm/include/static_call.h
+@@ -19,7 +19,7 @@
+ #include <iremote_object.h>
+ #include "singleton_delegator.h"
+ #include "wm_single_instance.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_option.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/window/window_manager/wm/include/window_adapter.h b/foundation/window/window_manager/wm/include/window_adapter.h
+index 3fa4bd634d..30a6239466 100644
+--- a/foundation/window/window_manager/wm/include/window_adapter.h
++++ b/foundation/window/window_manager/wm/include/window_adapter.h
+@@ -20,7 +20,7 @@
+ #include <zidl/window_manager_agent_interface.h>
+ #include "common/include/window_session_property.h"
+ #include "singleton_delegator.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_property.h"
+ #include "wm_single_instance.h"
+ #include "zidl/window_interface.h"
+diff --git a/foundation/window/window_manager/wm/include/window_impl.h b/foundation/window/window_manager/wm/include/window_impl.h
+index e5804d58da..f38f114c9a 100644
+--- a/foundation/window/window_manager/wm/include/window_impl.h
++++ b/foundation/window/window_manager/wm/include/window_impl.h
+@@ -31,7 +31,7 @@
+ #include "prepare_terminate_callback_stub.h"
+ #include "input_transfer_station.h"
+ #include "vsync_station.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_helper.h"
+ #include "window_property.h"
+ #include "window_transition_info.h"
+diff --git a/foundation/window/window_manager/wm/include/window_input_channel.h b/foundation/window/window_manager/wm/include/window_input_channel.h
+index 93e09d4e23..3b3d94b3a0 100644
+--- a/foundation/window/window_manager/wm/include/window_input_channel.h
++++ b/foundation/window/window_manager/wm/include/window_input_channel.h
+@@ -20,7 +20,7 @@
+ #include <key_event.h>
+ #include "refbase.h"
+ #include "vsync_station.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/wm/include/window_session_impl.h b/foundation/window/window_manager/wm/include/window_session_impl.h
+index b417641964..7a6c0c51d9 100644
+--- a/foundation/window/window_manager/wm/include/window_session_impl.h
++++ b/foundation/window/window_manager/wm/include/window_session_impl.h
+@@ -37,7 +37,7 @@
+ #include "session/container/include/zidl/session_stage_stub.h"
+ #include "session/host/include/zidl/session_interface.h"
+ #include "vsync_station.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_helper.h"
+ #include "window_option.h"
+ #include "wm_common.h"
+diff --git a/foundation/window/window_manager/wm/include/zidl/window_interface.h b/foundation/window/window_manager/wm/include/zidl/window_interface.h
+index 9f6a81bdd9..fe09f3909d 100644
+--- a/foundation/window/window_manager/wm/include/zidl/window_interface.h
++++ b/foundation/window/window_manager/wm/include/zidl/window_interface.h
+@@ -17,7 +17,7 @@
+ #define OHOS_WINDOW_INTERFACE_H
+ 
+ #include "iremote_broker.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_property.h"
+ #include "wm_common.h"
+ #include "wm_common_inner.h"
+diff --git a/foundation/window/window_manager/wm/src/oh_window.cpp b/foundation/window/window_manager/wm/src/oh_window.cpp
+index 7d99061e48..5c4d3a452f 100644
+--- a/foundation/window/window_manager/wm/src/oh_window.cpp
++++ b/foundation/window/window_manager/wm/src/oh_window.cpp
+@@ -30,7 +30,7 @@
+ #include "oh_input_manager.h"
+ #include "oh_window_comm.h"
+ #include "singleton_container.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager.h"
+ #include "window_manager_hilog.h"
+ 
+diff --git a/foundation/window/window_manager/wm/src/oh_window_event_filter.cpp b/foundation/window/window_manager/wm/src/oh_window_event_filter.cpp
+index ff0bb7065c..a125d48783 100644
+--- a/foundation/window/window_manager/wm/src/oh_window_event_filter.cpp
++++ b/foundation/window/window_manager/wm/src/oh_window_event_filter.cpp
+@@ -19,7 +19,7 @@
+ #include "oh_window_event_filter.h"
+ #include "key_event.h"
+ #include "pointer_event.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager_hilog.h"
+ #include "wm_common.h"
+ 
+diff --git a/foundation/window/window_manager/wm/src/window.cpp b/foundation/window/window_manager/wm/src/window.cpp
+index ed11614e21..c1cd31115a 100644
+--- a/foundation/window/window_manager/wm/src/window.cpp
++++ b/foundation/window/window_manager/wm/src/window.cpp
+@@ -13,7 +13,7 @@
+  * limitations under the License.
+  */
+ 
+-#include "window.h"
++#include "wm/window.h"
+ 
+ #include "root_scene.h"
+ #include "scene_board_judgement.h"
+diff --git a/foundation/window/window_manager/wm/src/window_impl.cpp b/foundation/window/window_manager/wm/src/window_impl.cpp
+index 92717efad9..c5dd32e0bc 100644
+--- a/foundation/window/window_manager/wm/src/window_impl.cpp
++++ b/foundation/window/window_manager/wm/src/window_impl.cpp
+@@ -27,10 +27,10 @@
+ #include <ui/rs_node.h>
+ 
+ #include "permission.h"
+-#include "color_parser.h"
++#include "../../utils/include/color_parser.h"
+ #include "display_manager.h"
+ #include "display_info.h"
+-#include "ressched_report.h"
++#include "../include/ressched_report.h"
+ #include "rs_adapter.h"
+ #include "singleton_container.h"
+ #include "surface_capture_future.h"
+diff --git a/foundation/window/window_manager/wm/src/window_scene_session_impl.cpp b/foundation/window/window_manager/wm/src/window_scene_session_impl.cpp
+index 929f3c4245..999bd475fd 100644
+--- a/foundation/window/window_manager/wm/src/window_scene_session_impl.cpp
++++ b/foundation/window/window_manager/wm/src/window_scene_session_impl.cpp
+@@ -29,7 +29,7 @@
+ #include <hisysevent.h>
+ 
+ #include <application_context.h>
+-#include "color_parser.h"
++#include "../../utils/include/color_parser.h"
+ #include "common/include/fold_screen_state_internel.h"
+ #include "common/include/fold_screen_common.h"
+ #include "configuration.h"
+@@ -3883,6 +3883,7 @@ WMError WindowSceneSessionImpl::SetWindowTitle(const std::string& title)
+         TLOGE(WmsLogTag::WMS_DECOR, "DecorEnable is false");
+         return WMError::WM_OK;
+     }
++#ifdef SUPPORT_SCREEN
+     if (WindowHelper::IsMainWindow(GetType())) {
+         auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(GetContext());
+         if (abilityContext == nullptr) {
+@@ -3892,6 +3893,7 @@ WMError WindowSceneSessionImpl::SetWindowTitle(const std::string& title)
+     } else {
+         return SetAPPWindowLabel(title);
+     }
++#endif
+     return WMError::WM_OK;
+ }
+ 
+diff --git a/foundation/window/window_manager/wm/src/window_session_impl.cpp b/foundation/window/window_manager/wm/src/window_session_impl.cpp
+index 4930061510..f9d51ed16f 100644
+--- a/foundation/window/window_manager/wm/src/window_session_impl.cpp
++++ b/foundation/window/window_manager/wm/src/window_session_impl.cpp
+@@ -36,7 +36,7 @@
+ #include <ui_extension_utils.h>
+ 
+ #include "application_context.h"
+-#include "color_parser.h"
++#include "../../utils/include/color_parser.h"
+ #include "common/include/fold_screen_state_internel.h"
+ #include "common/include/fold_screen_common.h"
+ #include "display_info.h"
+@@ -56,7 +56,7 @@
+ #include "window_inspector.h"
+ #include "window_manager_hilog.h"
+ #include "window_helper.h"
+-#include "color_parser.h"
++#include "../../utils/include/color_parser.h"
+ #include "singleton_container.h"
+ #include "perform_reporter.h"
+ #include "picture_in_picture_manager.h"
+diff --git a/foundation/window/window_manager/wmserver/include/freeze_controller.h b/foundation/window/window_manager/wmserver/include/freeze_controller.h
+index f756addfa8..e28e6e5d29 100644
+--- a/foundation/window/window_manager/wmserver/include/freeze_controller.h
++++ b/foundation/window/window_manager/wmserver/include/freeze_controller.h
+@@ -20,7 +20,7 @@
+ #include <map>
+ 
+ #include "display.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+diff --git a/foundation/window/window_manager/wmserver/include/inner_window.h b/foundation/window/window_manager/wmserver/include/inner_window.h
+index b01c14ab40..d414c9dd39 100644
+--- a/foundation/window/window_manager/wmserver/include/inner_window.h
++++ b/foundation/window/window_manager/wmserver/include/inner_window.h
+@@ -16,7 +16,7 @@
+ #ifndef OHOS_ROSEN_INNER_WINDOW_H
+ #define OHOS_ROSEN_INNER_WINDOW_H
+ 
+-#include "window.h"
++#include "wm/window.h"
+ #include "wm_common_inner.h"
+ #include "wm_single_instance.h"
+ 
+diff --git a/foundation/window/window_manager/wmserver/src/window_inner_manager.cpp b/foundation/window/window_manager/wmserver/src/window_inner_manager.cpp
+index df977966b7..02abff595a 100644
+--- a/foundation/window/window_manager/wmserver/src/window_inner_manager.cpp
++++ b/foundation/window/window_manager/wmserver/src/window_inner_manager.cpp
+@@ -18,7 +18,7 @@
+ #include "ability_manager_client.h"
+ #include "memory_guard.h"
+ #include "rs_adapter.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_manager_hilog.h"
+ #include "xcollie/watchdog.h"
+ #include "perform_reporter.h"
+diff --git a/foundation/window/window_manager/wmserver/src/window_manager_service.cpp b/foundation/window/window_manager/wmserver/src/window_manager_service.cpp
+index 933ecb8294..348babe31f 100644
+--- a/foundation/window/window_manager/wmserver/src/window_manager_service.cpp
++++ b/foundation/window/window_manager/wmserver/src/window_manager_service.cpp
+@@ -30,7 +30,7 @@
+ #include <sstream>
+ #include "xcollie/watchdog.h"
+ 
+-#include "color_parser.h"
++#include "../../utils/include/color_parser.h"
+ #include "display_manager_service_inner.h"
+ #include "dm_common.h"
+ #include "drag_controller.h"
+diff --git a/foundation/window/window_manager/wmserver/src/window_system_effect.cpp b/foundation/window/window_manager/wmserver/src/window_system_effect.cpp
+index d0f0f5c35b..a88b330878 100644
+--- a/foundation/window/window_manager/wmserver/src/window_system_effect.cpp
++++ b/foundation/window/window_manager/wmserver/src/window_system_effect.cpp
+@@ -16,7 +16,7 @@
+ #include "window_system_effect.h"
+ 
+ #include <common/rs_common_def.h>
+-#include "color_parser.h"
++#include "../../utils/include/color_parser.h"
+ #include "display_group_info.h"
+ #include "remote_animation.h"
+ #include "window_helper.h"

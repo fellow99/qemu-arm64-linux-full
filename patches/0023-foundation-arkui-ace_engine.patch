@@ -1,0 +1,1054 @@
+diff --git a/foundation/arkui/ace_engine/adapter/ohos/build/common.gni b/foundation/arkui/ace_engine/adapter/ohos/build/common.gni
+index 1dc0e3b1d4a..4f2653bcc2f 100644
+--- a/foundation/arkui/ace_engine/adapter/ohos/build/common.gni
++++ b/foundation/arkui/ace_engine/adapter/ohos/build/common.gni
+@@ -77,6 +77,9 @@ build_container_scope_lib = true
+ multiple_window_support = true
+ enable_ability_component = true
+ video_components_support = true
++if (defined(product_name) && product_name == "qemu-arm64-linux-full") {
++  video_components_support = false
++}
+ video_support_jsstack = true
+ image_components_support = true
+ preview_support = false
+@@ -118,9 +121,7 @@ if (defined(is_experiment_build) && is_experiment_build) {
+   accessibility_support = true
+ }
+ 
+-if (defined(web_components_support) && web_components_support) {
+-  defines += [ "WEB_SUPPORTED" ]
+-}
++# qemu-arm64: WEB_SUPPORTED is defined locally in the few files that use it
+ 
+ if (defined(enable_ability_component) && enable_ability_component) {
+   defines += [ "ABILITY_COMPONENT_SUPPORTED" ]
+diff --git a/foundation/arkui/ace_engine/adapter/ohos/entrance/ace_translate_manager.cpp b/foundation/arkui/ace_engine/adapter/ohos/entrance/ace_translate_manager.cpp
+index 27cb859c1b6..acfa816cb1a 100644
+--- a/foundation/arkui/ace_engine/adapter/ohos/entrance/ace_translate_manager.cpp
++++ b/foundation/arkui/ace_engine/adapter/ohos/entrance/ace_translate_manager.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+@@ -225,7 +228,15 @@ void UiTranslateManagerImpl::TraverseAddArkWebImages(const std::vector<int32_t>&
+         webQueryCallback(windowId, emptyMap, MultiImageQueryErrorCode::INVALID_WEBNODE);
+         return;
+     }
++#ifdef WEB_SUPPORTED
+     frameNode->GetPattern<NG::WebPattern>()->GetImagesByIDs(webImageIds, windowId, webQueryCallback);
++#else
++    std::map<int32_t, std::shared_ptr<Media::PixelMap>> emptyMap;
++    for (auto webImageId : webImageIds) {
++        emptyMap.emplace(webImageId, nullptr);
++    }
++    webQueryCallback(windowId, emptyMap, MultiImageQueryErrorCode::INVALID_WEBNODE);
++#endif
+ }
+ 
+ void UiTranslateManagerImpl::MarkCurrentWebImageQueryDone(int32_t currentWebId)
+diff --git a/foundation/arkui/ace_engine/adapter/ohos/entrance/data_ability_helper_standard.cpp b/foundation/arkui/ace_engine/adapter/ohos/entrance/data_ability_helper_standard.cpp
+index 84cd8b73d44..9b04f209f2f 100644
+--- a/foundation/arkui/ace_engine/adapter/ohos/entrance/data_ability_helper_standard.cpp
++++ b/foundation/arkui/ace_engine/adapter/ohos/entrance/data_ability_helper_standard.cpp
+@@ -20,6 +20,7 @@
+ #endif
+ 
+ #include "data_ability_helper.h"
++#include "datashare_helper.h"
+ 
+ #include "base/log/ace_trace.h"
+ #include "base/utils/string_utils.h"
+diff --git a/foundation/arkui/ace_engine/adapter/ohos/osal/js_accessibility_manager.h b/foundation/arkui/ace_engine/adapter/ohos/osal/js_accessibility_manager.h
+index f4f20ccf652..811e659c594 100644
+--- a/foundation/arkui/ace_engine/adapter/ohos/osal/js_accessibility_manager.h
++++ b/foundation/arkui/ace_engine/adapter/ohos/osal/js_accessibility_manager.h
+@@ -288,42 +288,6 @@ public:
+     int32_t GetTransformDegreeRelativeToWindow(const RefPtr<NG::FrameNode>& node, bool excludeSelf = false) override;
+     AccessibilityParentRectInfo GetTransformRectInfoRelativeToWindow(
+         const RefPtr<NG::FrameNode>& node, const RefPtr<PipelineBase>& context) override;
+-#ifdef WEB_SUPPORTED
+-    void SendWebAccessibilityAsyncEvent(const AccessibilityEvent& accessibilityEvent,
+-        const RefPtr<NG::WebPattern>& webPattern) override;
+-    void SearchWebElementInfoByAccessibilityId(const int64_t elementId, const int32_t requestId,
+-        Accessibility::AccessibilityElementOperatorCallback& callback, const int32_t mode, const int32_t windowId,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-    void SearchWebElementInfoByAccessibilityIdNG(int64_t elementId, int32_t mode,
+-        std::list<Accessibility::AccessibilityElementInfo>& infos, const RefPtr<PipelineBase>& context,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-    void FindWebFocusedElementInfo(const int64_t elementId, const int32_t focusType,
+-        const int32_t requestId, Accessibility::AccessibilityElementOperatorCallback& callback, const int32_t windowId,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-    void FindWebFocusedElementInfoNG(int64_t elementId, int32_t focusType,
+-        Accessibility::AccessibilityElementInfo& info, const RefPtr<PipelineBase>& context,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-    void WebFocusMoveSearch(const int64_t elementId, const int32_t direction, const int32_t requestId,
+-        Accessibility::AccessibilityElementOperatorCallback& callback, const int32_t windowId,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-    void WebFocusMoveSearchByComponent(AccessibilityElementInfo& nodeInfo, const RefPtr<NG::WebPattern>& webPattern,
+-        const int32_t direction, RefPtr<PipelineBase> context);
+-    void WebFocusMoveSearchNG(int64_t elementId, int32_t direction,
+-        Accessibility::AccessibilityElementInfo& info, const RefPtr<PipelineBase>& context,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-    void ExecuteWebAction(const int64_t elementId, const ActionParam& param, const int32_t requestId,
+-        Accessibility::AccessibilityElementOperatorCallback& callback, const int32_t windowId,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-    bool ExecuteWebActionNG(int64_t elementId, Accessibility::ActionType action,
+-        const std::map<std::string, std::string>& actionArguments, const RefPtr<NG::WebPattern>& webPattern);
+-
+-    bool DeregisterWebInteractionOperationAsChildTree(int32_t treeID,
+-        const WeakPtr<NG::WebPattern>& webPattern) override;
+-    bool RegisterWebInteractionOperationAsChildTree(int64_t accessibilityId,
+-        const WeakPtr<NG::WebPattern>& webPattern) override;
+-    void GetWebCursorPosition(const int64_t elementId, const int32_t requestId,
+-        AccessibilityElementOperatorCallback& callback, const RefPtr<NG::WebPattern>& webPattern);
+-#endif //WEB_SUPPORTED
+     void GetResultOfFocusMoveSearchNG(
+         int64_t elementId, int32_t direction, Accessibility::AccessibilityElementInfo& info);
+ 
+@@ -537,63 +501,6 @@ private:
+         WeakPtr<JsAccessibilityManager> js_;
+         uint32_t windowId_ = 0;
+     };
+-#ifdef WEB_SUPPORTED
+-
+-    class WebInteractionOperation : public Accessibility::AccessibilityElementOperator {
+-    public:
+-        explicit WebInteractionOperation(int32_t windowId) : windowId_(windowId) {}
+-        virtual ~WebInteractionOperation() = default;
+-        // Accessibility override.
+-        RetError SearchElementInfoByAccessibilityId(const int64_t elementId, const int32_t requestId,
+-            Accessibility::AccessibilityElementOperatorCallback& callback, const int32_t mode) override;
+-        void SearchElementInfoBySpecificProperty(const int64_t elementId, const SpecificPropertyParam &param,
+-            const int32_t requestId, AccessibilityElementOperatorCallback &callback) override;
+-        void SearchElementInfosByText(const int64_t elementId, const std::string& text, const int32_t requestId,
+-            Accessibility::AccessibilityElementOperatorCallback& callback) override;
+-        void SearchDefaultFocusByWindowId(const int32_t windowId, const int32_t requestId,
+-            Accessibility::AccessibilityElementOperatorCallback &callback, const int32_t pageId) override;
+-        void FindFocusedElementInfo(const int64_t elementId, const int32_t focusType, const int32_t requestId,
+-            Accessibility::AccessibilityElementOperatorCallback& callback) override;
+-        void FocusMoveSearch(const int64_t elementId, const int32_t direction, const int32_t requestId,
+-            Accessibility::AccessibilityElementOperatorCallback& callback) override;
+-        void ExecuteAction(const int64_t elementId, const int32_t action,
+-            const std::map<std::string, std::string>& actionArguments, const int32_t requestId,
+-            Accessibility::AccessibilityElementOperatorCallback& callback) override;
+-        void ClearFocus() override;
+-        void OutsideTouch() override;
+-        void GetCursorPosition(const int64_t elementId, const int32_t requestId,
+-            Accessibility::AccessibilityElementOperatorCallback &callback) override;
+-        void SetChildTreeIdAndWinId(const int64_t nodeId, const int32_t treeId, const int32_t childWindowId) override;
+-        void SetBelongTreeId(const int32_t treeId) override;
+-        void FocusMoveSearchWithCondition(const AccessibilityElementInfo& info, const AccessibilityFocusMoveParam param,
+-            const int32_t requestId, AccessibilityElementOperatorCallback &callback) override;
+-
+-        void SetHandler(const WeakPtr<JsAccessibilityManager>& js)
+-        {
+-            js_ = js;
+-        }
+-
+-        const WeakPtr<JsAccessibilityManager>& GetHandler() const
+-        {
+-            return js_;
+-        }
+-
+-        void SetWebPattern(const WeakPtr<NG::WebPattern>& webPattern)
+-        {
+-            webPattern_ = webPattern;
+-        }
+-
+-        const WeakPtr<NG::WebPattern>& GetWebPattern() const
+-        {
+-            return webPattern_;
+-        }
+-
+-    private:
+-        WeakPtr<JsAccessibilityManager> js_;
+-        uint32_t windowId_ = 0;
+-        WeakPtr<NG::WebPattern> webPattern_;
+-    };
+-#endif // WEB_SUPPORTED
+ 
+     class ToastAccessibilityConfigObserver : public AccessibilityConfig::AccessibilityConfigObserver {
+     public:
+@@ -769,29 +676,6 @@ private:
+         CommonProperty& commonProperty, const RefPtr<NG::PipelineContext>& ngPipeline,
+         const SearchParameter& searchParam);
+     void UpdateEventWhiteList(const std::vector<uint32_t>& eventList);
+-#ifdef WEB_SUPPORTED
+-
+-    void WebSetScreenRect(const std::shared_ptr<NG::TransitionalNodeInfo>& node, const CommonProperty& commonProperty,
+-        AccessibilityElementInfo& nodeInfo);
+-
+-    void UpdateWebAccessibilityElementInfo(const std::shared_ptr<NG::TransitionalNodeInfo>& node,
+-        Accessibility::AccessibilityElementInfo& nodeInfo, int32_t treeId);
+-
+-    void UpdateWebAccessibilityElementInfo(const std::shared_ptr<NG::TransitionalNodeInfo>& node,
+-        const CommonProperty& commonProperty, Accessibility::AccessibilityElementInfo& nodeInfo,
+-        const RefPtr<NG::WebPattern>& webPattern);
+-
+-    void UpdateWebCacheInfo(std::list<Accessibility::AccessibilityElementInfo>& infos, int64_t nodeId,
+-        const CommonProperty& commonProperty, const RefPtr<NG::PipelineContext>& ngPipeline,
+-        const SearchParameter& searchParam, const RefPtr<NG::WebPattern>& webPattern);
+-    bool GetChildrenFromEmbedNode(AccessibilityElementInfo& nodeInfo, int64_t nodeId, std::list<int64_t>& children,
+-        std::unordered_map<int64_t, AccessibilityElementInfo>& allEmbedNodeTreeInfosMap);
+-    void PushElementsIntoInfos(AccessibilityElementInfo& nodeInfo, std::list<AccessibilityElementInfo>& infos,
+-        const RefPtr<NG::WebPattern>& webPattern, std::list<int64_t>& children,
+-        std::unordered_map<int64_t, AccessibilityElementInfo>& allEmbedNodeTreeInfosMap);
+-
+-    int64_t GetWebAccessibilityIdBySurfaceId(const std::string& surfaceId);
+-#endif //WEB_SUPPORTED
+     void NotifyChildTreeOnRegister(int32_t treeId);
+ 
+     void NotifyChildTreeOnDeregister();
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/cj_frontend/interfaces/cj_ffi/cj_save_button_ffi.cpp b/foundation/arkui/ace_engine/frameworks/bridge/cj_frontend/interfaces/cj_ffi/cj_save_button_ffi.cpp
+index 2561cd6e4bc..5cb5dc7c536 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/cj_frontend/interfaces/cj_ffi/cj_save_button_ffi.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/cj_frontend/interfaces/cj_ffi/cj_save_button_ffi.cpp
+@@ -43,6 +43,7 @@ void FfiOHOSAceFrameworkSaveButtonOnClick(void (*callback)(CJClickInfo event, in
+ {
+     auto lambda = [ffiOnClick = CJLambda::Create(callback)](const GestureEvent& info) -> void {
+         int32_t res = static_cast<int32_t>(SecurityComponentHandleResult::CLICK_GRANT_FAILED);
++#ifdef SECURITY_COMPONENT_ENABLE
+         auto secEventValue = info.GetSecCompHandleEvent();
+         if (secEventValue != nullptr) {
+             res = secEventValue->GetInt("handleRes", res);
+@@ -50,6 +51,7 @@ void FfiOHOSAceFrameworkSaveButtonOnClick(void (*callback)(CJClickInfo event, in
+                 return;
+             }
+         }
++#endif
+         CJClickInfo cjClickInfo {};
+         CJEventTarget cjEventTarget {};
+         CJArea cjArea {};
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_document.cpp b/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_document.cpp
+index d98fbc4473f..0e71532bcff 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_document.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_document.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_rich_text.cpp b/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_rich_text.cpp
+index b00413fedf2..a38070b4710 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_rich_text.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_rich_text.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_web.cpp b/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_web.cpp
+index 5b0dc73226c..900be0d56e1 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_web.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/common/dom/dom_web.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2021 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl.cpp
+index 36d6bc8c960..e48d6a6f6eb 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl_ng.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl_ng.cpp
+index f90512a4c1c..55549adf8a1 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl_ng.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/jsi_view_register_impl_ng.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/nativeModule/arkts_native_api_impl_bridge.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/nativeModule/arkts_native_api_impl_bridge.cpp
+index 1aad86b4a14..1baeedc87f5 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/nativeModule/arkts_native_api_impl_bridge.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/engine/jsi/nativeModule/arkts_native_api_impl_bridge.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_richtext.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_richtext.cpp
+index 2de455a2f7c..b200d29da1e 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_richtext.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_richtext.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web.cpp
+index 28edd7f632c..79085e2aab4 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web_controller.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web_controller.cpp
+index 0c6c50881cf..90aa4b9d2f2 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web_controller.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/js_web_controller.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/richtext_model_impl.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/richtext_model_impl.cpp
+index 1fcc8c41a07..ba3edbf2d92 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/richtext_model_impl.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/richtext_model_impl.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2023 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/web_model_impl.cpp b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/web_model_impl.cpp
+index 3c086f1e4df..748c8e9e5ad 100644
+--- a/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/web_model_impl.cpp
++++ b/foundation/arkui/ace_engine/frameworks/bridge/declarative_frontend/jsview/models/web_model_impl.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2023 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/compatible/BUILD.gn b/foundation/arkui/ace_engine/frameworks/compatible/BUILD.gn
+index 435b6ad14b1..bf69d0f04a3 100644
+--- a/foundation/arkui/ace_engine/frameworks/compatible/BUILD.gn
++++ b/foundation/arkui/ace_engine/frameworks/compatible/BUILD.gn
+@@ -525,6 +525,21 @@ template("ace_compatible_source") {
+       "components/canvas/canvas_modifier.cpp",
+       "components/js_command.cpp",
+     ]
++    if (defined(product_name) && product_name == "qemu-arm64-linux-full") {
++      sources -= [
++        "components/video/dom_video.cpp",
++        "components/video/render_texture_creator.cpp",
++        "components/video/render_texture.cpp",
++        "components/video/rosen_render_texture.cpp",
++        "components/video/texture_component.cpp",
++        "components/video/video_component_v2.cpp",
++        "components/video/video_component.cpp",
++        "components/video/video_element_v2.cpp",
++        "components/video/video_element.cpp",
++        "components/video/video_loader.cpp",
++        "components/video/video_model_impl.cpp",
++      ]
++    }
+ 
+     if (qrcodegen_support) {
+       sources += [
+diff --git a/foundation/arkui/ace_engine/frameworks/compatible/components/component_loader.cpp b/foundation/arkui/ace_engine/frameworks/compatible/components/component_loader.cpp
+index 6aa0a918784..ad5a1beedde 100644
+--- a/foundation/arkui/ace_engine/frameworks/compatible/components/component_loader.cpp
++++ b/foundation/arkui/ace_engine/frameworks/compatible/components/component_loader.cpp
+@@ -53,7 +53,9 @@
+ 
+ #include "compatible/components/stepper/stepper_loader.h"
+ #include "compatible/components/stepper/stepper_item_loader.h"
++#ifdef VIDEO_SUPPORTED
+ #include "compatible/components/video/video_loader.h"
++#endif
+ 
+ extern "C" ACE_FORCE_EXPORT void* OHOS_ACE_Compatible_GetLoader(const char* name)
+ {
+@@ -107,7 +109,9 @@ ComponentLoader* ComponentLoader::GetLoaderByName(const char* name)
+         { "radialGradient", []() -> ComponentLoader* { return new SvgGradientLoader(); } },
+         { "stop", []() -> ComponentLoader* { return new SvgStopLoader(); } },
+         { "refresh", []() -> ComponentLoader* { return new RefreshLoader(); } },
++#ifdef VIDEO_SUPPORTED
+         { "video", []() -> ComponentLoader* { return new VideoLoader(); } },
++#endif
+         { "piece", []() -> ComponentLoader* { return new PieceLoader(); } },
+         { "qrcode", []() -> ComponentLoader* { return new QRCodeLoader(); } },
+         { "stepper", []() -> ComponentLoader* { return new StepperLoader(); } },
+diff --git a/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.cpp b/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.cpp
+index fdc95146af1..8eac2645359 100644
+--- a/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.cpp
++++ b/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.cpp
+@@ -39,7 +39,7 @@
+ #include "core/components/text/text_component.h"
+ #include "compatible/components/video/render_texture.h"
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+ #include <securec.h>
+ #include "surface.h"
+ 
+@@ -57,7 +57,7 @@ const char* PAUSE_LABEL = "pause";
+ const char* FULLSCREEN_LABEL = "fullscreen";
+ const char* EXIT_FULLSCREEN_LABEL = "exitFullscreen";
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+ const char* SURFACE_STRIDE_ALIGNMENT = "8";
+ constexpr int32_t SURFACE_QUEUE_SIZE = 5;
+ constexpr uint32_t MEDIA_RESOURCE_MATCH_SIZE = 2;
+@@ -68,7 +68,7 @@ const std::regex MEDIA_APP_RES_ID_REGEX(R"(^resource://.*/([0-9]+)\.\w+$)", std:
+ constexpr float ILLEGAL_SPEED = 0.0f;
+ constexpr int32_t COMPATIBLE_VERSION = 5;
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+ constexpr float SPEED_0_75_X = 0.75;
+ constexpr float SPEED_1_00_X = 1.00;
+ constexpr float SPEED_1_25_X = 1.25;
+@@ -147,7 +147,7 @@ VideoElement::~VideoElement()
+         }
+     }
+     ReleasePlatformResource();
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaPlayer_ != nullptr) {
+         mediaPlayer_->Release();
+     }
+@@ -199,7 +199,7 @@ void VideoElement::InitStatus(const RefPtr<VideoComponent>& videoComponent)
+         SetSpeed(speed_);
+     }
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     PreparePlayer();
+     if (isMediaPlayerFullStatus_) {
+         isExternalResource_ = true;
+@@ -218,7 +218,7 @@ void VideoElement::InitStatus(const RefPtr<VideoComponent>& videoComponent)
+     }
+ }
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+ void VideoElement::RegisterMediaPlayerEvent()
+ {
+     auto context = context_.Upgrade();
+@@ -600,7 +600,7 @@ void VideoElement::Prepare(const WeakPtr<Element>& parent)
+                     }
+                 });
+         }
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+         if (renderTexture && SystemProperties::GetExtSurfaceEnabled()) {
+             renderTexture->SetTextureOffsetChange([weak = WeakClaim(this)](int64_t textureId, int32_t x, int32_t y) {
+                 auto videoElement = weak.Upgrade();
+@@ -617,7 +617,7 @@ void VideoElement::Prepare(const WeakPtr<Element>& parent)
+ 
+ void VideoElement::OnTextureSize(int64_t textureId, int32_t textureWidth, int32_t textureHeight)
+ {
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+     if (texture_) {
+         texture_->OnSize(textureId, textureWidth, textureHeight);
+     }
+@@ -648,7 +648,7 @@ void VideoElement::OnTextureSize(int64_t textureId, int32_t textureWidth, int32_
+ 
+ bool VideoElement::HasPlayer() const
+ {
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     return mediaPlayer_ != nullptr;
+ #else
+     return player_ != nullptr;
+@@ -799,7 +799,7 @@ void VideoElement::SetNewComponent(const RefPtr<Component>& newComponent)
+             CreatePlatformResource();
+         }
+         if (texture_) {
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+             videoComponent->SetTextureId(texture_->GetId());
+ #endif
+             videoComponent->SetSrcWidth(videoWidth_);
+@@ -1087,7 +1087,7 @@ void VideoElement::InitListener()
+ 
+ void VideoElement::ReleasePlatformResource()
+ {
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+     auto context = context_.Upgrade();
+     if (!context) {
+         return;
+@@ -1177,7 +1177,7 @@ void VideoElement::OnError(const std::string& errorId, const std::string& param)
+ 
+ void VideoElement::OnResolutionChange() const
+ {
+-#if defined(ENABLE_ROSEN_BACKEND) && defined(OHOS_STANDARD_SYSTEM)
++#if defined(ENABLE_ROSEN_BACKEND) && defined(VIDEO_SUPPORTED)
+     if (!mediaPlayer_ || !renderNode_) {
+         LOGE("player or render is null");
+         return;
+@@ -1209,7 +1209,7 @@ void VideoElement::OnPrepared(
+     IntTimeToText(currentPos_, currentPosText_);
+ 
+     auto video = AceType::MakeRefPtr<VideoComponent>();
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+     video->SetTextureId(texture_->GetId());
+ #endif
+     video->SetSrcWidth(videoWidth_);
+@@ -1251,7 +1251,7 @@ void VideoElement::OnPrepared(
+         Start();
+     }
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (isAutoPlay_) {
+         Start();
+     } else if (isMediaPlayerFullStatus_ && pastPlayingStatus_) {
+@@ -1301,7 +1301,7 @@ void VideoElement::OnPlayerStatus(PlaybackStatus status)
+         }
+     }
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (status == PlaybackStatus::PREPARED) {
+         auto context = context_.Upgrade();
+         if (context == nullptr) {
+@@ -1332,7 +1332,7 @@ void VideoElement::OnPlayerStatus(PlaybackStatus status)
+ 
+ void VideoElement::OnCurrentTimeChange(uint32_t currentPos)
+ {
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (isMediaPlayerFullStatus_ && startTime_ != 0) {
+         if (GreatNotEqual(startTime_, currentPos)) {
+             currentPos = static_cast<uint32_t>(startTime_);
+@@ -1523,7 +1523,7 @@ const RefPtr<Component> VideoElement::CreateControl()
+ 
+     rowChildren.emplace_back(SetPadding(CreateDurationText(), Edge(theme_->GetTextEdge())));
+ 
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+     rowChildren.emplace_back(SetPadding(CreateFullScreenBtn(), Edge(theme_->GetBtnEdge())));
+ #endif
+ 
+@@ -1571,7 +1571,7 @@ const RefPtr<Component> VideoElement::CreateChild()
+     RefPtr<Component> child;
+     if (isInitialState_ && (!poster_.empty() || posterImage_)) {
+         std::list<RefPtr<Component>> columnChildren;
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+         columnChildren.emplace_back(AceType::MakeRefPtr<FlexItemComponent>(VIDEO_CHILD_COMMON_FLEX_GROW,
+             VIDEO_CHILD_COMMON_FLEX_SHRINK, VIDEO_CHILD_COMMON_FLEX_BASIS, CreatePoster()));
+ #else
+@@ -1626,7 +1626,7 @@ bool VideoElement::IsDeclarativePara()
+ 
+ void VideoElement::OnStartBtnClick()
+ {
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (!mediaPlayer_) {
+         LOGE("Media Player is empty");
+         return;
+@@ -1721,7 +1721,7 @@ void VideoElement::IntTimeToText(uint32_t time, std::string& timeText)
+ 
+ void VideoElement::Start()
+ {
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaPlayer_ == nullptr) {
+         LOGE("player is null");
+         return;
+@@ -1755,7 +1755,7 @@ void VideoElement::Start()
+ 
+ void VideoElement::Pause()
+ {
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaPlayer_ != nullptr && mediaPlayer_->IsPlaying()) {
+         LOGI("Video Pause");
+         mediaPlayer_->Pause();
+@@ -1772,7 +1772,7 @@ void VideoElement::Stop()
+     startTime_ = 0;
+     OnCurrentTimeChange(0);
+     OnPlayerStatus(PlaybackStatus::STOPPED);
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+     ReleasePlatformResource();
+ #else
+     if (mediaPlayer_ != nullptr) {
+@@ -1786,7 +1786,7 @@ void VideoElement::Stop()
+ void VideoElement::SetCurrentTime(float currentPos, SeekMode seekMode)
+ {
+     LOGI("pos: %{public}lf, mode: %{public}d", currentPos, seekMode);
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaPlayer_ != nullptr && GreatOrEqual(currentPos, 0.0) && LessOrEqual(currentPos, duration_)) {
+         LOGI("Video Seek");
+         startTime_ = currentPos;
+@@ -1803,7 +1803,7 @@ void VideoElement::FullScreen()
+ {
+     if (!isFullScreen_ && !isError_) {
+         RefPtr<Component> component;
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+         if (mediaFullscreenEvent_) {
+             component = mediaFullscreenEvent_(true, isPlaying_, texture_);
+         }
+@@ -1821,7 +1821,7 @@ void VideoElement::FullScreen()
+ 
+             // add fullscreen component cover component
+             if (IsDeclarativePara()) {
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+                 if (mediaPlayer_ != nullptr && mediaPlayer_->IsPlaying()) {
+                     mediaPlayer_->Pause();
+                 }
+@@ -1844,7 +1844,7 @@ void VideoElement::FullScreen()
+             isFullScreen_ = true;
+             currentPlatformVersion_ = context->GetMinPlatformVersion();
+             if (player_ && currentPlatformVersion_ > COMPATIBLE_VERSION) {
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+                 player_->SetDirection(direction_);
+ #endif
+             }
+@@ -1867,7 +1867,7 @@ void VideoElement::FullScreen()
+ 
+ void VideoElement::ExitFullScreen()
+ {
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaExitFullscreenEvent_ && isFullScreen_) {
+         mediaExitFullscreenEvent_(false, isPlaying_, currentPos_);
+     }
+@@ -1890,7 +1890,7 @@ void VideoElement::ExitFullScreen()
+         stackElement->PopVideo();
+         currentPlatformVersion_ = context->GetMinPlatformVersion();
+         if (player_ && currentPlatformVersion_ > COMPATIBLE_VERSION) {
+-#ifndef OHOS_STANDARD_SYSTEM
++#ifndef VIDEO_SUPPORTED
+             player_->SetLandscape();
+ #endif
+         }
+@@ -1917,7 +1917,7 @@ void VideoElement::ExitFullScreen()
+ void VideoElement::SetVolume(float volume)
+ {
+     LOGI("volume: %{public}lf", volume);
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaPlayer_ != nullptr) {
+         mediaPlayer_->SetVolume(volume, volume);
+     }
+@@ -1931,7 +1931,7 @@ void VideoElement::SetVolume(float volume)
+ void VideoElement::EnableLooping(bool loop)
+ {
+     LOGI("loop: %{public}d", loop);
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaPlayer_) {
+         mediaPlayer_->SetLooping(loop);
+     }
+@@ -1949,7 +1949,7 @@ void VideoElement::SetSpeed(float speed)
+         LOGE("speed is not valid: %{public}lf", speed);
+         return;
+     }
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     if (mediaPlayer_ != nullptr) {
+         mediaPlayer_->SetPlaybackSpeed(ConvertToMediaPlaybackSpeed(speed));
+     }
+diff --git a/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.h b/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.h
+index badb303727f..f5c48292d40 100644
+--- a/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.h
++++ b/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element.h
+@@ -29,7 +29,7 @@
+ #include "core/focus/focus_node.h"
+ #include "core/pipeline/base/render_element.h"
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+ #include "player.h"
+ #include "surface_delegate.h"
+ 
+@@ -198,7 +198,7 @@ private:
+     MediaFullscreenEvent mediaFullscreenEvent_;
+     MediaExitFullscreenEvent mediaExitFullscreenEvent_;
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+     void RegisterMediaPlayerEvent();
+     void CreateMediaPlayer();
+     void PreparePlayer();
+diff --git a/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element_v2.cpp b/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element_v2.cpp
+index c957a9212fc..ee9fe1df94a 100644
+--- a/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element_v2.cpp
++++ b/foundation/arkui/ace_engine/frameworks/compatible/components/video/video_element_v2.cpp
+@@ -189,7 +189,7 @@ void VideoElementV2::SetNewComponent(const RefPtr<Component>& newComponent)
+     if (!videoComponent_ && videoComponent) {
+         videoComponent_ = videoComponent;
+ 
+-#ifdef OHOS_STANDARD_SYSTEM
++#ifdef VIDEO_SUPPORTED
+         if (!videoComponent->GetMediaPlayerFullStatus() || !videoComponent->GetTexture().Upgrade()) {
+             videoComponent_->SetMediaFullscreenEvent(
+                 [weak = AceType::WeakClaim(this)](bool fullscreen, bool isPlaying, const WeakPtr<Texture>& texture) {
+diff --git a/foundation/arkui/ace_engine/frameworks/core/accessibility/accessibility_manager.h b/foundation/arkui/ace_engine/frameworks/core/accessibility/accessibility_manager.h
+index 6bf665b08c9..8281f0237ab 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/accessibility/accessibility_manager.h
++++ b/foundation/arkui/ace_engine/frameworks/core/accessibility/accessibility_manager.h
+@@ -276,18 +276,6 @@ public:
+     }
+     virtual void SendExtensionAccessibilityEvent(
+         const Accessibility::AccessibilityEventInfo& eventInfo, int64_t uiExtensionOffset) {}
+-#endif
+-#ifdef WEB_SUPPORTED
+-    virtual bool RegisterWebInteractionOperationAsChildTree(int64_t accessibilityId,
+-        const WeakPtr<NG::WebPattern>& webPattern)
+-    {
+-        return false;
+-    }
+-    virtual bool DeregisterWebInteractionOperationAsChildTree(int32_t treeId,
+-        const WeakPtr<NG::WebPattern>& webPattern)
+-    {
+-        return false;
+-    }
+ #endif
+     void SetVersion(AccessibilityVersion version)
+     {
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/render_text_overlay.h b/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/render_text_overlay.h
+index e598cbd10ff..c415b8c33c2 100755
+--- a/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/render_text_overlay.h
++++ b/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/render_text_overlay.h
+@@ -42,9 +42,6 @@ const Dimension STROKE_MIN_WIDTH = 1.5_vp;
+ 
+ using StartAnimationCallback = std::function<void(const TweenOption&, const TweenOption&, bool, bool)>;
+ 
+-#ifdef WEB_SUPPORTED
+-class RenderWeb;
+-#endif
+ class RenderTextOverlay : public RenderNode {
+     DECLARE_ACE_TYPE(RenderTextOverlay, RenderNode);
+ 
+@@ -150,9 +147,6 @@ protected:
+     WeakPtr<RenderTextField> weakTextField_;
+     WeakPtr<RenderText> weakText_;
+     WeakPtr<RenderImage> weakImage_;
+-#ifdef WEB_SUPPORTED
+-    WeakPtr<RenderWeb> weakWeb_;
+-#endif
+     bool isUsedByWeb_ = false;
+     RefPtr<Animator> controller_;
+     WeakPtr<TextOverlayComponent> overlayComponent_;
+@@ -161,9 +155,6 @@ private:
+     void UpdateWeakTextField(const RefPtr<TextOverlayComponent>& overlay);
+     void UpdateWeakText(const RefPtr<TextOverlayComponent>& overlay);
+     void UpdateWeakImage(const RefPtr<TextOverlayComponent>& overlay);
+-#ifdef WEB_SUPPORTED
+-    void UpdateWeakWeb(const RefPtr<TextOverlayComponent>& overlay);
+-#endif
+     void BindBackendEvent(const RefPtr<TextOverlayComponent>& overlay);
+     void BindBackendEventV2(const RefPtr<TextOverlayComponent>& overlay);
+     void RemoveBackendEvent(const RefPtr<TextOverlayComponent>& overlay);
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/text_overlay_component.h b/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/text_overlay_component.h
+index 6cdc857a58b..18a3cea6cfe 100755
+--- a/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/text_overlay_component.h
++++ b/foundation/arkui/ace_engine/frameworks/core/components/text_overlay/text_overlay_component.h
+@@ -31,9 +31,6 @@
+ #include "frameworks/core/animation/animator.h"
+ 
+ namespace OHOS::Ace {
+-#ifdef WEB_SUPPORTED
+-class RenderWeb;
+-#endif
+ constexpr Dimension ICON_SIZE = 24.0_vp;
+ constexpr Dimension ICON_PADDING = 2.0_vp;
+ 
+@@ -69,10 +66,6 @@ public:
+     void SetWeakImage(const WeakPtr<RenderImage>& weakImage);
+     const WeakPtr<RenderImage>& GetWeakImage() const;
+ 
+-#ifdef WEB_SUPPORTED
+-    void SetWeakWeb(const WeakPtr<RenderWeb>& weakWeb);
+-    const WeakPtr<RenderWeb>& GetWeakWeb() const;
+-#endif
+ 
+     bool HasMoreButton() const;
+ 
+@@ -217,9 +210,6 @@ private:
+     WeakPtr<RenderTextField> weakTextField_;
+     WeakPtr<RenderText> weakText_;
+     WeakPtr<RenderImage> weakImage_;
+-#ifdef WEB_SUPPORTED
+-    WeakPtr<RenderWeb> weakWeb_;
+-#endif
+     RefPtr<TextOverlayTheme> theme_;
+     RefPtr<SelectPopupComponent> menu_;
+     RefPtr<ThemeManager> themeManager_;
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components/web/render_web.cpp b/foundation/arkui/ace_engine/frameworks/core/components/web/render_web.cpp
+index 2d3b817b599..86121c476ac 100755
+--- a/foundation/arkui/ace_engine/frameworks/core/components/web/render_web.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components/web/render_web.cpp
+@@ -860,7 +860,6 @@ RefPtr<TextOverlayComponent> RenderWeb::CreateTextOverlay(
+         startEdgeHeight = startSelectionHandle->GetEdgeHeight();
+         endEdgeHeight = endSelectionHandle->GetEdgeHeight();
+     }
+-    textOverlay->SetWeakWeb(WeakClaim(this));
+     textOverlay->SetIsSingleHandle(false);
+     Rect clipRect(0.0, 0.0, Size::INFINITE_SIZE, Size::INFINITE_SIZE);
+     textOverlay->SetLineHeight(startEdgeHeight);
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components_ng/base/frame_node.cpp b/foundation/arkui/ace_engine/frameworks/core/components_ng/base/frame_node.cpp
+index 26a9b31a4ff..48730dc010b 100755
+--- a/foundation/arkui/ace_engine/frameworks/core/components_ng/base/frame_node.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components_ng/base/frame_node.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components_ng/base/simplified_inspector.cpp b/foundation/arkui/ace_engine/frameworks/core/components_ng/base/simplified_inspector.cpp
+index 2888a4cbd24..831c5c5e8e1 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/components_ng/base/simplified_inspector.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components_ng/base/simplified_inspector.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components_ng/event/drag_event.cpp b/foundation/arkui/ace_engine/frameworks/core/components_ng/event/drag_event.cpp
+index 284a380b28c..67a2a911d70 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/components_ng/event/drag_event.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components_ng/event/drag_event.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components_ng/event/gesture_event_hub_drag.cpp b/foundation/arkui/ace_engine/frameworks/core/components_ng/event/gesture_event_hub_drag.cpp
+index 8328546868b..f49bea65330 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/components_ng/event/gesture_event_hub_drag.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components_ng/event/gesture_event_hub_drag.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components_ng/manager/full_screen/full_screen_manager.cpp b/foundation/arkui/ace_engine/frameworks/core/components_ng/manager/full_screen/full_screen_manager.cpp
+index d14a23be117..4daee18d543 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/components_ng/manager/full_screen/full_screen_manager.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components_ng/manager/full_screen/full_screen_manager.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/overlay/overlay_manager.cpp b/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/overlay/overlay_manager.cpp
+index 97a94120ab5..04a2df4130a 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/overlay/overlay_manager.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/overlay/overlay_manager.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/web/web_pattern.cpp b/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/web/web_pattern.cpp
+index d6f43faba75..6629b88067c 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/web/web_pattern.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/components_ng/pattern/web/web_pattern.cpp
+@@ -9136,8 +9136,7 @@ bool WebPattern::OnAccessibilityChildTreeRegister()
+     }
+     auto frameNode = frameNode_.Upgrade();
+     CHECK_NULL_RETURN(frameNode, false);
+-    int64_t accessibilityId = frameNode->GetAccessibilityId();
+-    return accessibilityManager->RegisterWebInteractionOperationAsChildTree(accessibilityId, WeakClaim(this));
++    return false;
+ }
+ 
+ bool WebPattern::OnAccessibilityChildTreeDeregister()
+@@ -9154,7 +9153,7 @@ bool WebPattern::OnAccessibilityChildTreeDeregister()
+         TAG_LOGD(AceLogTag::ACE_WEB, "OnAccessibilityChildTreeDeregister: treeId is 0.");
+         return false;
+     }
+-    return accessibilityManager->DeregisterWebInteractionOperationAsChildTree(treeId_, WeakClaim(this));
++    return false;
+ }
+ 
+ bool WebPattern::GetActiveStatus() const
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/node_ani_modifier.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/node_ani_modifier.cpp
+index 74d542c3c0b..754d535ab82 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/node_ani_modifier.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/node_ani_modifier.cpp
+@@ -74,7 +74,9 @@ const ArkUIAniModifiers* GetArkUIAniModifiers()
+         .getAnimationAniModifier = OHOS::Ace::NG::GetAnimationAniModifier,
+         .getVisualEffectAniModifier = OHOS::Ace::NG::GetVisualEffectAniModifier,
+         .getInteropAniModifier = OHOS::Ace::NG::GetInteropAniModifier,
++#ifdef ENABLE_DRAG_FRAMEWORK
+         .getDragControllerAniModifier = OHOS::Ace::NG::GetDragControllerAniModifier,
++#endif
+         .getStyledStringAniModifier = OHOS::Ace::NG::GetStyledStringAniModifier,
+         .getTextBasedAniModifier = OHOS::Ace::NG::GetTextBasedAniModifier,
+         .getImageSpanAniModifier = OHOS::Ace::NG::GetImageSpanAniModifier,
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/paste_button_ani_modifier.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/paste_button_ani_modifier.cpp
+index 93cb6bb1abc..20db5f99a67 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/paste_button_ani_modifier.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/paste_button_ani_modifier.cpp
+@@ -29,6 +29,8 @@ static void CreateBusinessError(
+     CHECK_NULL_VOID(errorClass);
+     ani_method ctor;
+     int32_t res = static_cast<int32_t>(SecurityComponentHandleResult::CLICK_GRANT_FAILED);
++    (void)ctor;
++    (void)res;
+ #ifdef SECURITY_COMPONENT_ENABLE
+     auto secEventValue = info.GetSecCompHandleEvent();
+     if (secEventValue != nullptr) {
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/save_button_ani_modifier.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/save_button_ani_modifier.cpp
+index 1b06b435074..ca3bc3d8380 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/save_button_ani_modifier.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/save_button_ani_modifier.cpp
+@@ -29,6 +29,8 @@ static void CreateBusinessError(
+     CHECK_NULL_VOID(errorClass);
+     ani_method ctor;
+     int32_t res = static_cast<int32_t>(SecurityComponentHandleResult::CLICK_GRANT_FAILED);
++    (void)ctor;
++    (void)res;
+ #ifdef SECURITY_COMPONENT_ENABLE
+     auto secEventValue = info.GetSecCompHandleEvent();
+     if (secEventValue != nullptr) {
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/web_ani_modifier.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/web_ani_modifier.cpp
+index 98f3d628e3c..c031a81a2bf 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/web_ani_modifier.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/ani/web_ani_modifier.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/BUILD.gn b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/BUILD.gn
+index 6fb710516e7..9da7a5d593f 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/BUILD.gn
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/BUILD.gn
+@@ -55,15 +55,7 @@ template("ace_core_interfaces_native") {
+     if (!is_arkui_x) {
+       sources += rebased_common_sources
+     }
+-    if (defined(config.web_components_support) &&
+-        config.web_components_support && !is_arkui_x) {
+-      defines += [ "WEB_SUPPORTED" ]
+-      external_deps += [
+-        "ability_runtime:app_context",
+-        "webview:libnweb",
+-        "webview:libarkweb_utils",
+-      ]
+-    }
++    # qemu-arm64: web view sources define WEB_SUPPORTED locally; webview deps are attached to the final web targets
+     if (include_generated_sources && !is_arkui_x) {
+       sources += rebased_generated_sources
+       defines += [ "INCLUDE_GENERATED_SOURCES" ]
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/view_model.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/view_model.cpp
+index 7f924451ecf..4eb85b84db6 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/view_model.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/common/view_model.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2024 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/controller_handler_accessor.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/controller_handler_accessor.cpp
+index 490a42efdf6..85c9f1f6a2d 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/controller_handler_accessor.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/controller_handler_accessor.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/rich_text_modifier.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/rich_text_modifier.cpp
+index 9917820e08d..6a4e040130c 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/rich_text_modifier.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/rich_text_modifier.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier.cpp
+index dfff16e41b5..ec3b1b5d112 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+@@ -16,7 +19,7 @@
+ #include "core/components_ng/pattern/text_field/text_selector.h"
+ 
+ #ifdef WEB_SUPPORTED
+-#include "arkweb_utils.h"
++#include "base/web/webview/arkweb_utils/arkweb_utils.h"
+ #include "core/components_ng/pattern/web/ani/web_model_static.h"
+ #include "core/interfaces/native/implementation/webview_controller_peer_impl.h"
+ #include "core/interfaces/native/implementation/web_modifier_callbacks.h"
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier_callbacks.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier_callbacks.cpp
+index 4eda0389904..9f4589aa8ac 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier_callbacks.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/implementation/web_modifier_callbacks.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2024 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/node/node_modifiers.cpp b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/node/node_modifiers.cpp
+index 1905387e652..e1d9a8131e5 100644
+--- a/foundation/arkui/ace_engine/frameworks/core/interfaces/native/node/node_modifiers.cpp
++++ b/foundation/arkui/ace_engine/frameworks/core/interfaces/native/node/node_modifiers.cpp
+@@ -1,3 +1,6 @@
++#ifndef WEB_SUPPORTED
++#define WEB_SUPPORTED 1
++#endif
+ /*
+  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
+  * Licensed under the Apache License, Version 2.0 (the "License");

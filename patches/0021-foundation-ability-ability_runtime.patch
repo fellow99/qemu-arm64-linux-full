@@ -1,0 +1,1944 @@
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ani_common/include/ets_application_context_utils.h b/foundation/ability/ability_runtime/frameworks/ets/ani/ani_common/include/ets_application_context_utils.h
+index 5ed5166602..29121a25c1 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ani_common/include/ets_application_context_utils.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ani_common/include/ets_application_context_utils.h
+@@ -28,6 +28,7 @@
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
++class UIAbility;
+ class EtsApplicationContextUtils {
+ public:
+     explicit EtsApplicationContextUtils(std::weak_ptr<ApplicationContext> &&applicationContext)
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager.cpp
+index 7150121689..70c89b1706 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager.cpp
+@@ -46,7 +46,9 @@ namespace {
+ constexpr int32_t ERR_FAILURE = -1;
+ constexpr const char* APP_MANAGER_SPACE_NAME = "@ohos.app.ability.appManager.appManager";
+ constexpr const char* ON_OFF_TYPE = "applicationState";
++#ifdef SUPPORT_SCREEN
+ constexpr const char* ON_OFF_TYPE_ABILITY_FIRST_FRAME_STATE = "abilityFirstFrameState";
++#endif
+ constexpr const char* ON_OFF_TYPE_APP_FOREGROUND_STATE = "appForegroundState";
+ 
+ constexpr const char *APPLICATION_STATE_WITH_BUNDLELIST_ON_SIGNATURE =
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager_utils.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager_utils.cpp
+index 4025980763..aa431a70fa 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager_utils.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/app_manager/src/ets_app_manager_utils.cpp
+@@ -38,8 +38,10 @@ constexpr const char *KEEP_ALIVE_APP_TYPE_ENUM_NAME = "@ohos.app.ability.appMana
+ constexpr const char *KEEP_ALIVE_APP_SETTER_ENUM_NAME = "@ohos.app.ability.appManager.appManager.KeepAliveSetter";
+ constexpr const char *KEEP_ALIVE_BUNDLE_INFO_INNER_CLASS_NAME =
+     "@ohos.app.ability.appManager.appManager.KeepAliveBundleInfoInner";
++#ifdef SUPPORT_GRAPHICS
+ constexpr const char *ABILITY_FIRST_FRAME_STATE_DATA_CLASS_NAME =
+     "application.AbilityFirstFrameStateData.AbilityFirstFrameStateDataInner";
++#endif
+ }  // namespace
+ 
+ ani_object WrapAppStateData(ani_env *env, const AppExecFwk::AppStateData &appStateData)
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_auto_fill_extension_context.h b/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_auto_fill_extension_context.h
+index 8cedef6e4a..224bb8b240 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_auto_fill_extension_context.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_auto_fill_extension_context.h
+@@ -16,6 +16,7 @@
+ #ifndef OHOS_ABILITY_RUNTIME_ETS_AUTO_FILL_EXTENSION_CONTEXT_H
+ #define OHOS_ABILITY_RUNTIME_ETS_AUTO_FILL_EXTENSION_CONTEXT_H
+ 
++#include "ani.h"
+ #include "auto_fill_extension_context.h"
+ 
+ namespace OHOS {
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_fill_request_callback.h b/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_fill_request_callback.h
+index 6c6b441e63..186fb8f1ed 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_fill_request_callback.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_fill_request_callback.h
+@@ -19,7 +19,7 @@
+ #include "ets_auto_fill_extension_util.h"
+ #include "session_info.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_save_request_callback.h b/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_save_request_callback.h
+index 4e81ff9313..fd9f358d88 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_save_request_callback.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/auto_fill_extension_ability/include/ets_save_request_callback.h
+@@ -19,7 +19,7 @@
+ #include "ets_auto_fill_extension_util.h"
+ #include "session_info.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/dialog_session/src/ets_dialog_session.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/dialog_session/src/ets_dialog_session.cpp
+index 62834ac2da..e1535bed5e 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/dialog_session/src/ets_dialog_session.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/dialog_session/src/ets_dialog_session.cpp
+@@ -59,8 +59,12 @@ static void SendDialogResult(
+         return;
+     }
+     isAllow = static_cast<bool>(etsIsAllow);
++#ifdef SUPPORT_SCREEN
+     auto errorCode =
+         AAFwk::AbilityManagerClient::GetInstance()->SendDialogResult(want, dialogSessionId, isAllow);
++#else
++    auto errorCode = ERR_OK;
++#endif
+     AppExecFwk::AsyncCallback(env, callback, EtsErrorUtil::CreateErrorByNativeErr(env, errorCode), nullptr);
+ }
+ 
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/include/ets_ui_ability.h b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/include/ets_ui_ability.h
+index f77b48c648..f1e0837783 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/include/ets_ui_ability.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/include/ets_ui_ability.h
+@@ -144,7 +144,9 @@ public:
+ 
+     sptr<IRemoteObject> CallRequest() override;
+ 
++#ifdef SUPPORT_SCREEN
+     void OnAfterFocusedCommon(bool isFocused) override;
++#endif
+ 
+     static void CreateAndBindContext(const std::shared_ptr<AbilityRuntime::AbilityContext> &abilityContext,
+         const std::unique_ptr<Runtime>& runtime);
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ability_context.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ability_context.cpp
+index 5ae2031c58..8fefb7297e 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ability_context.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ability_context.cpp
+@@ -476,6 +476,7 @@ void EtsAbilityContext::RequestModalUIExtension(ani_env *env, ani_object aniObj,
+     etsContext->OnRequestModalUIExtension(env, aniObj, pickerWantObj, callbackobj);
+ }
+ 
++#ifdef SUPPORT_GRAPHICS
+ void EtsAbilityContext::SetMissionWindowIcon(ani_env *env, ani_object aniObj, ani_object pixelMapObj,
+     ani_object callbackobj)
+ {
+@@ -487,6 +488,7 @@ void EtsAbilityContext::SetMissionWindowIcon(ani_env *env, ani_object aniObj, an
+     }
+     etsContext->OnSetMissionWindowIcon(env, aniObj, pixelMapObj, callbackobj);
+ }
++#endif
+ 
+ void EtsAbilityContext::BackToCallerAbilityWithResult(ani_env *env, ani_object aniObj,
+     ani_object abilityResultObj, ani_string requestCodeObj, ani_object callBackObj)
+@@ -1478,10 +1480,12 @@ void EtsAbilityContext::OnSetMissionLabel(ani_env *env, ani_object aniObj, ani_s
+             static_cast<int32_t>(AbilityRuntime::AbilityErrorCode::ERROR_CODE_INVALID_CONTEXT)), nullptr);
+         return;
+     }
++#ifdef SUPPORT_SCREEN
+     auto errCode = context->SetMissionLabel(label);
+     if (errCode != ERR_OK) {
+         errorObject = EtsErrorUtil::CreateErrorByNativeErr(env, static_cast<int32_t>(errCode));
+     }
++#endif
+     AppExecFwk::AsyncCallback(env, callbackObj, errorObject, nullptr);
+ }
+ 
+@@ -3099,6 +3103,7 @@ bool BindNativeMethods(ani_env *env, ani_class &cls)
+                 reinterpret_cast<void *>(EtsAbilityContext::StartRecentAbility) },
+             ani_native_function { "nativeRestartAppSync", "C{@ohos.app.ability.Want.Want}:",
+                 reinterpret_cast<void*>(EtsAbilityContext::RestartAppWithWindow) },
++#ifdef SUPPORT_GRAPHICS
+             ani_native_function { "nativeSetMissionWindowIcon",
+                 "C{@ohos.multimedia.image.image.PixelMap}C{utils.AbilityUtils.AsyncCallbackWrapper}:",
+                 reinterpret_cast<void*>(EtsAbilityContext::SetMissionWindowIcon) },
+@@ -3106,6 +3111,7 @@ bool BindNativeMethods(ani_env *env, ani_class &cls)
+                 "C{@ohos.app.ability.AbilityConstant.AbilityConstant.ContinueState}"
+                 "C{utils.AbilityUtils.AsyncCallbackWrapper}:",
+                 reinterpret_cast<void*>(EtsAbilityContext::SetMissionContinueState) },
++#endif
+             ani_native_function { "nativeSetOnNewWantSkipScenarios",
+                 "iC{utils.AbilityUtils.AsyncCallbackWrapper}:",
+                 reinterpret_cast<void*>(EtsAbilityContext::SetOnNewWantSkipScenarios) },
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ui_ability.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ui_ability.cpp
+index b938e0b2cb..2e8105f5c3 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ui_ability.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_ability/src/ets_ui_ability.cpp
+@@ -67,14 +67,18 @@ const std::string METHOD_NAME = "WindowScene::GoForeground";
+ constexpr int32_t BASE_DISPLAY_ID_NUM(10);
+ #endif
+ constexpr const char *UI_ABILITY_CLASS_NAME = "@ohos.app.ability.UIAbility.UIAbility";
++#ifdef SUPPORT_SCREEN
+ constexpr const char *UI_ABILITY_SIGNATURE_VOID = ":";
++#endif
+ constexpr const char *MEMORY_LEVEL_ENUM_NAME = "@ohos.app.ability.AbilityConstant.AbilityConstant.MemoryLevel";
+ constexpr const char *ON_SAVE_RESULT_ENUM_NAME = "@ohos.app.ability.AbilityConstant.AbilityConstant.OnSaveResult";
+ constexpr int32_t ON_SAVESTATE_INDEX_ONE = 1;
+ constexpr const int32_t CALL_BACK_ERROR = -1;
+ constexpr const char *ON_SHARE_SIGNATURE = "C{std.core.Record}:";
++#ifdef SUPPORT_SCREEN
+ constexpr const char *ON_COLLABORATE =
+     "C{std.core.Record}:C{@ohos.app.ability.AbilityConstant.AbilityConstant.CollaborateResult}";
++#endif
+ constexpr const char *ON_SAVE_STATE_CALLBACK =
+     "C{std.core.Record}C{@ohos.app.ability.AbilityConstant.AbilityConstant.OnSaveResult}i:";
+ constexpr const int32_t API12 = 12;
+@@ -310,9 +314,11 @@ EtsUIAbility::~EtsUIAbility()
+     if (shellContextRef_ && shellContextRef_->aniRef) {
+         env->GlobalReference_Delete(shellContextRef_->aniRef);
+     }
++#ifdef SUPPORT_SCREEN
+     if (etsWindowStageObj_ && etsWindowStageObj_->aniRef) {
+         env->GlobalReference_Delete(etsWindowStageObj_->aniRef);
+     }
++#endif
+     InsightIntentDelayResultCallbackMgr::GetInstance().RemoveDelayResultCallback(intentId_);
+ }
+ 
+@@ -1660,6 +1666,7 @@ int32_t EtsUIAbility::OnCollaborate(WantParams &wantParam)
+ }
+ #endif
+ 
++#ifdef SUPPORT_SCREEN
+ void EtsUIAbility::OnAbilityRequestFailure(const std::string &requestId, const AppExecFwk::ElementName &element,
+     const std::string &message, int32_t resultCode)
+ {
+@@ -1685,6 +1692,7 @@ void EtsUIAbility::OnAbilityRequestSuccess(const std::string &requestId, const A
+     }
+     abilityContext->OnRequestSuccess(requestId, element, message);
+ }
++#endif
+ 
+ void EtsUIAbility::OnConfigurationUpdated(const Configuration &configuration)
+ {
+@@ -2081,6 +2089,7 @@ sptr<IRemoteObject> EtsUIAbility::CallRequest()
+     return remoteObj;
+ }
+ 
++#ifdef SUPPORT_SCREEN
+ void EtsUIAbility::OnAfterFocusedCommon(bool isFocused)
+ {
+     auto abilityContext = GetAbilityContext();
+@@ -2101,6 +2110,7 @@ void EtsUIAbility::OnAfterFocusedCommon(bool isFocused)
+         applicationContext->DispatchWindowStageUnfocus(ability, stage);
+     }
+ }
++#endif
+ 
+ bool EtsUIAbility::CallObjectMethod(bool withResult, const char *name, const char *signature, ...)
+ {
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/include/ets_ui_extension_content_session.h b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/include/ets_ui_extension_content_session.h
+index e4594f8d43..bb97a402c3 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/include/ets_ui_extension_content_session.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/include/ets_ui_extension_content_session.h
+@@ -24,7 +24,7 @@
+ #include "session_info.h"
+ #include "start_options.h"
+ #include "ui_extension_context.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension.cpp
+index 06032b3364..a8820f4e49 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension.cpp
+@@ -167,7 +167,9 @@ void EtsUIExtension::Init(const std::shared_ptr<AbilityLocalRecord> &record,
+         return;
+     }
+     BindContext(etsRuntime_.GetAniEnv(), record->GetWant());
++#ifdef SUPPORT_GRAPHICS
+     RegisterDisplayInfoChangedListener();
++#endif
+ }
+ 
+ bool EtsUIExtension::BindNativeMethods()
+@@ -247,8 +249,8 @@ void EtsUIExtension::BindContext(ani_env *env, std::shared_ptr<AAFwk::Want> want
+ void EtsUIExtension::OnStart(const AAFwk::Want &want, sptr<AAFwk::SessionInfo> sessionInfo)
+ {
+     HITRACE_METER_NAME(HITRACE_TAG_ABILITY_MANAGER, __PRETTY_FUNCTION__);
+-#ifdef SUPPORT_GRAPHICS
+     auto context = GetContext();
++#ifdef SUPPORT_GRAPHICS
+     if (context != nullptr && sessionInfo != nullptr) {
+         auto configUtils = std::make_shared<ConfigurationUtils>();
+         configUtils->InitDisplayConfig(context->GetConfiguration(), context->GetResourceManager(),
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension_content_session.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension_content_session.cpp
+index 2228751fd8..9afceb66c6 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension_content_session.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_ability/src/ets_ui_extension_content_session.cpp
+@@ -34,7 +34,7 @@
+ #include "tokenid_kit.h"
+ #include "want.h"
+ #include "want_params_wrapper.h"
+-#include "window.h"
++#include "wm/window.h"
+ #ifdef SUPPORT_SCREEN
+ #include "ui_content.h"
+ #endif // SUPPORT_SCREEN
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/include/ets_ui_extension_base.h b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/include/ets_ui_extension_base.h
+index a1deb0eee3..4d74ce4df5 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/include/ets_ui_extension_base.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/include/ets_ui_extension_base.h
+@@ -30,7 +30,7 @@
+ #include "ui_extension_context.h"
+ #include "ui_extension_window_command.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ #ifdef SUPPORT_GRAPHICS
+ #include "display_manager.h"
+ #include "window_manager.h"
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/src/ets_ui_extension_base.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/src/ets_ui_extension_base.cpp
+index a9faa9edb7..94a959e0ae 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/src/ets_ui_extension_base.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_extension_base/src/ets_ui_extension_base.cpp
+@@ -972,11 +972,13 @@ void EtsUIExtensionBase::OnConfigurationUpdated(const AppExecFwk::Configuration
+         if (newConfig.GetItemSize() == 0) {
+             return;
+         }
++#ifdef SUPPORT_SCREEN
+         if (context_->GetWindow()) {
+             TAG_LOGI(AAFwkTag::UI_EXT, "newConfig: %{public}s", newConfig.GetName().c_str());
+             auto diffConfiguration = std::make_shared<AppExecFwk::Configuration>(newConfig);
+             context_->GetWindow()->UpdateConfigurationForSpecified(diffConfiguration, context_->GetResourceManager());
+         }
++#endif
+     } else {
+         auto configUtils = std::make_shared<ConfigurationUtils>();
+         configUtils->UpdateGlobalConfig(configuration, context_->GetConfiguration(), context_->GetResourceManager());
+@@ -998,11 +1000,13 @@ void EtsUIExtensionBase::OnAbilityConfigurationUpdated(const AppExecFwk::Configu
+     auto configUtils = std::make_shared<ConfigurationUtils>();
+     configUtils->UpdateAbilityConfig(configuration, context_->GetResourceManager());
+ 
++#ifdef SUPPORT_SCREEN
+     if (context_->GetWindow()) {
+         TAG_LOGI(AAFwkTag::UI_EXT, "newConfig: %{public}s", configuration.GetName().c_str());
+         auto diffConfiguration = std::make_shared<AppExecFwk::Configuration>(configuration);
+         context_->GetWindow()->UpdateConfigurationForSpecified(diffConfiguration, context_->GetResourceManager());
+     }
++#endif
+ 
+     ConfigurationUpdated();
+ }
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/include/ets_ui_service_extension.h b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/include/ets_ui_service_extension.h
+index d6e1e53be5..57eb50790b 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/include/ets_ui_service_extension.h
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/include/ets_ui_service_extension.h
+@@ -174,10 +174,10 @@ private:
+     int32_t hostWindowIdInStart_ = 0;
+     sptr<UIEtsServiceStubImpl> extensionStub_;
+     std::map<sptr<IRemoteObject>, ani_ref> hostProxyMap_;
+-    bool firstRequest_ = true;
+     ani_vm *etsVm_ = nullptr;
+ 
+ #ifdef SUPPORT_GRAPHICS
++    bool firstRequest_ = true;
+     void InitDisplayId(AAFwk::Want &want, AAFwk::StartOptions &startOptions, napi_env &env, NapiCallbackInfo& info);
+     void OnSceneWillCreated(std::shared_ptr<Rosen::ExtensionWindowConfig> extensionWindowConfig);
+     void OnSceneDidCreated(sptr<Rosen::Window>& window);
+diff --git a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/src/ets_ui_service_extension.cpp b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/src/ets_ui_service_extension.cpp
+index c91e21fb28..4d6ad7b6a7 100644
+--- a/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/src/ets_ui_service_extension.cpp
++++ b/foundation/ability/ability_runtime/frameworks/ets/ani/ui_service_extension_ability/src/ets_ui_service_extension.cpp
+@@ -36,10 +36,14 @@
+ #include "ets_ui_service_proxy.h"
+ #include "hilog_tag_wrapper.h"
+ #include "hitrace_meter.h"
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_GRAPHICS
+ #include "scene_board_judgement.h"
++#endif
++#endif
+ #include "session_info.h"
+ #include "ui_service_extension_connection_constants.h"
+-#include "window.h"
++#include "wm/window.h"
+ #include "window_scene.h"
+ #include "wm_common.h"
+ 
+@@ -218,6 +222,7 @@ void EtsUIServiceExtension::ListenWMS()
+ #endif
+ }
+ 
++#ifdef SUPPORT_GRAPHICS
+ void EtsUIServiceExtension::SystemAbilityStatusChangeListener::OnAddSystemAbility(int32_t systemAbilityId,
+     const std::string& deviceId)
+ {
+@@ -226,6 +231,7 @@ void EtsUIServiceExtension::SystemAbilityStatusChangeListener::OnAddSystemAbilit
+         Rosen::DisplayManager::GetInstance().RegisterDisplayListener(tmpDisplayListener_);
+     }
+ }
++#endif
+ 
+ bool EtsUIServiceExtension::CallObjectMethod(bool withResult, const char *name, const char *signature, ...)
+ {
+@@ -275,6 +281,7 @@ void EtsUIServiceExtension::OnStart(const AAFwk::Want &want)
+     TAG_LOGD(AAFwkTag::UISERVC_EXT, "OnStart called");
+     Extension::OnStart(want);
+     auto context = GetContext();
++#ifdef SUPPORT_GRAPHICS
+     if (context != nullptr) {
+         int32_t displayId = AAFwk::DisplayUtil::GetDefaultDisplayId();
+         displayId = want.GetIntParam(Want::PARAM_RESV_DISPLAY_ID, displayId);
+@@ -282,6 +289,7 @@ void EtsUIServiceExtension::OnStart(const AAFwk::Want &want)
+         auto configUtils = std::make_shared<ConfigurationUtils>();
+         configUtils->InitDisplayConfig(displayId, context->GetConfiguration(), context->GetResourceManager());
+     }
++#endif
+     auto env = etsRuntime_.GetAniEnv();
+     if (env == nullptr) {
+         TAG_LOGE(AAFwkTag::UISERVC_EXT, "env nullptr");
+diff --git a/foundation/ability/ability_runtime/frameworks/js/napi/inner/napi_ability_common/napi_context.cpp b/foundation/ability/ability_runtime/frameworks/js/napi/inner/napi_ability_common/napi_context.cpp
+index c8f2b71633..9c434c6273 100644
+--- a/foundation/ability/ability_runtime/frameworks/js/napi/inner/napi_ability_common/napi_context.cpp
++++ b/foundation/ability/ability_runtime/frameworks/js/napi/inner/napi_ability_common/napi_context.cpp
+@@ -811,7 +811,9 @@ napi_value ContextPermissionInit(napi_env env, napi_value exports)
+         DECLARE_NAPI_FUNCTION("getAppVersionInfo", NAPI_GetAppVersionInfo),
+         DECLARE_NAPI_FUNCTION("getApplicationContext", NAPI_GetApplicationContext),
+         DECLARE_NAPI_FUNCTION("getAbilityInfo", NAPI_GetCtxAbilityInfo),
++#ifdef SUPPORT_GRAPHICS
+         DECLARE_NAPI_FUNCTION("setShowOnLockScreen", NAPI_SetShowOnLockScreen),
++#endif
+         DECLARE_NAPI_FUNCTION("getOrCreateDistributedDir", NAPI_GetOrCreateDistributedDir),
+         DECLARE_NAPI_FUNCTION("setWakeUpScreen", NAPI_SetWakeUpScreen),
+         DECLARE_NAPI_FUNCTION("setDisplayOrientation", NAPI_SetDisplayOrientation),
+@@ -1710,6 +1712,7 @@ napi_value NapiJsContext::OnGetOrCreateLocalDir(napi_env env, napi_callback_info
+     return result;
+ }
+ 
++#ifdef SUPPORT_GRAPHICS
+ napi_value NapiJsContext::OnSetShowOnLockScreen(napi_env env, napi_callback_info info)
+ {
+     TAG_LOGD(AAFwkTag::JSNAPI, "called");
+@@ -1824,5 +1827,7 @@ napi_value NapiJsContext::OnSetDisplayOrientation(napi_env env, napi_callback_in
+ 
+     return result;
+ }
++#endif
++
+ }  // namespace AppExecFwk
+ }  // namespace OHOS
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/ability_runtime/ability_context_impl.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/ability_runtime/ability_context_impl.cpp
+index 41d9e6bb5f..57466fb20d 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/ability_runtime/ability_context_impl.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/ability_runtime/ability_context_impl.cpp
+@@ -65,11 +65,13 @@ using OHOS::Rosen::SessionManagerLite;
+ #endif // SUPPORT_SCREEN
+ const size_t AbilityContext::CONTEXT_TYPE_ID(std::hash<const char*> {} ("AbilityContext"));
+ constexpr const char* START_ABILITY_TYPE = "ABILITY_INNER_START_WITH_ACCOUNT";
++#ifdef SUPPORT_SCREEN
+ constexpr const char* UIEXTENSION_TARGET_TYPE_KEY = "ability.want.params.uiExtensionTargetType";
+ constexpr const char* FLAG_AUTH_READ_URI_PERMISSION = "ability.want.params.uriPermissionFlag";
+ constexpr const char* DISPOSED_PROHIBIT_BACK = "APPGALLERY_APP_DISPOSED_PROHIBIT_BACK";
+ constexpr const char* IS_WINDOWMODE_FOLLOWHOST = "ohos.uec.params.isWindowModeFollowHost";
+ constexpr const char* USE_GLOBAL_UICONTENT = "ohos.uec.params.useGlobalUIContent";
++#endif
+ constexpr const int32_t ERR_NOT_SUPPORTED = -2;
+ const std::string JSON_KEY_ERR_MSG = "errMsg";
+ 
+@@ -1379,6 +1381,7 @@ std::shared_ptr<Context> AbilityContextImpl::CreateDisplayContext(uint64_t displ
+ }
+ #endif
+ 
++#ifdef SUPPORT_SCREEN
+ ErrCode AbilityContextImpl::RevokeDelegator()
+ {
+     if (!Rosen::SceneBoardJudgement::IsSceneBoardEnabled()) {
+@@ -1419,6 +1422,7 @@ ErrCode AbilityContextImpl::RevokeDelegator()
+     SetHookOff(true);
+     return ERR_OK;
+ }
++#endif
+ 
+ ErrCode AbilityContextImpl::AddCompletionHandler(const std::string &requestId, OnRequestResult onRequestSucc,
+     OnRequestResult onRequestFail)
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/BUILD.gn b/foundation/ability/ability_runtime/frameworks/native/ability/native/BUILD.gn
+index 9e42fd2377..06001f4633 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/BUILD.gn
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/BUILD.gn
+@@ -1812,6 +1812,9 @@ ohos_shared_library("ui_service_extension") {
+   defines = [ "AMS_LOG_TAG = \"Ability\"" ]
+   defines += [ "AMS_LOG_DOMAIN = 0xD001300" ]
+   include_dirs = [
++    "//foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_stage_napi",
++    "//foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi",
++    "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include",
+     "${ability_runtime_path}/interfaces/kits/native/ability/native/ui_service_extension_ability",
+     "${ability_runtime_path}/interfaces/kits/native/appkit/ability_runtime",
+     "${ability_runtime_path}/interfaces/kits/native/ability/native",
+@@ -1910,6 +1913,9 @@ ohos_shared_library("ui_service_extension_ani") {
+   defines = [ "AMS_LOG_TAG = \"Ability\"" ]
+   defines += [ "AMS_LOG_DOMAIN = 0xD001300" ]
+   include_dirs = [
++    "//foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_stage_napi",
++    "//foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi",
++    "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include",
+     "${ability_runtime_path}/frameworks/ets/ani/ani_common/include",
+     "${ability_runtime_path}/frameworks/ets/ani/ui_extension_callback/include",
+     "${ability_runtime_path}/frameworks/ets/ani/ui_extension_ability/include",
+@@ -2548,6 +2554,9 @@ ohos_shared_library("ui_extension_ani") {
+   }
+ 
+   include_dirs = [
++    "//foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_stage_napi",
++    "//foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_napi",
++    "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/include",
+     "${ability_runtime_path}/frameworks/ets/ani/ani_common/include",
+     "${ability_runtime_path}/frameworks/ets/ani/ui_extension_ability/include",
+     "${ability_runtime_path}/frameworks/ets/ani/ui_extension_base/include",
+@@ -3351,6 +3360,7 @@ ohos_shared_library("auto_fill_extension") {
+     "ipc:ipc_core",
+     "ipc:ipc_napi",
+     "napi:ace_napi",
++    "window_manager:libwm",
+   ]
+   if (ability_runtime_auto_fill) {
+     sources += [
+@@ -3422,6 +3432,7 @@ ohos_shared_library("auto_fill_extension_ani") {
+     "window_manager:embeddablewindowstage_kit",
+     "window_manager:embeddablewindowstageani_kit",
+     "window_manager:extensionwindow_napi",
++    "window_manager:libwm",
+   ]
+ 
+   if (ability_runtime_auto_fill) {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_impl.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_impl.cpp
+index 8c655ec4e3..3a1c61ce8e 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_impl.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_impl.cpp
+@@ -302,6 +302,12 @@ bool AbilityImpl::PrepareTerminateAbility()
+     return ret;
+ }
+ #endif
++#ifndef SUPPORT_SCREEN
++bool AbilityImpl::PrepareTerminateAbility()
++{
++    return false;
++}
++#endif
+ int AbilityImpl::GetCurrentState()
+ {
+     return lifecycleState_;
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context.cpp
+index 7f27537b92..aeaf568932 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context.cpp
+@@ -32,8 +32,10 @@ namespace AbilityRuntime {
+ #ifdef SUPPORT_SCREEN
+ constexpr const char* ERROR_MSG_INNER = "Inner error.";
+ #endif // SUPPORT_SCREEN
++#ifdef SUPPORT_GRAPHICS
+ constexpr const char* UIEXTENSION_TARGET_TYPE_KEY = "ability.want.params.uiExtensionTargetType";
+ constexpr const char* FLAG_AUTH_READ_URI_PERMISSION = "ability.want.params.uriPermissionFlag";
++#endif
+ std::shared_ptr<AbilityRuntime::AbilityContext> CJAbilityContext::GetAbilityContext()
+ {
+     return context_;
+@@ -376,6 +378,7 @@ int32_t CJAbilityContext::StartAbilityByType(const std::string &type, AAFwk::Wan
+         return static_cast<int32_t>(AbilityErrorCode::ERROR_CODE_INVALID_CONTEXT);
+     }
+     TAG_LOGD(AAFwkTag::CONTEXT, "call");
++#ifdef SUPPORT_GRAPHICS
+     auto uiContent = context_->GetUIContent();
+     if (uiContent == nullptr) {
+         TAG_LOGE(AAFwkTag::CONTEXT, "null uiContent");
+@@ -409,6 +412,9 @@ int32_t CJAbilityContext::StartAbilityByType(const std::string &type, AAFwk::Wan
+     uiExtensionCallbacks->SetUIContent(uiContent);
+     uiExtensionCallbacks->SetSessionId(sessionId);
+     return ERR_OK;
++#else
++    return static_cast<int32_t>(AbilityErrorCode::ERROR_CODE_INVALID_CONTEXT);
++#endif
+ }
+ 
+ int32_t CJAbilityContext::MoveUIAbilityToBackground()
+@@ -542,6 +548,43 @@ void CjUIExtensionCallback::OnRelease(int32_t code)
+     }
+     uiContent_->CloseModalUIExtension(sessionId_);
+ }
++#else
++void CjUIExtensionCallback::SetUIContent(Ace::UIContent* uiContent)
++{
++    (void)uiContent;
++}
++
++void CjUIExtensionCallback::SetCjCallbackOnResult(std::function<void(CJAbilityResult)> onResultCallback)
++{
++    (void)onResultCallback;
++}
++
++void CjUIExtensionCallback::SetCjCallbackOnError(std::function<void(int32_t, char*, char*)> onErrorCallback)
++{
++    (void)onErrorCallback;
++}
++
++void CjUIExtensionCallback::OnError(int32_t number)
++{
++    (void)number;
++}
++
++void CjUIExtensionCallback::OnResult(int32_t resultCode, const AAFwk::Want &want)
++{
++    (void)resultCode;
++    (void)want;
++}
++
++void CjUIExtensionCallback::CallCjResult(int32_t resultCode, const AAFwk::Want &want)
++{
++    (void)resultCode;
++    (void)want;
++}
++
++void CjUIExtensionCallback::OnRelease(int32_t code)
++{
++    (void)code;
++}
+ #endif // SUPPORT_SCREEN
+ 
+ char* CreateCStringFromString(const std::string& source)
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context_object.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context_object.cpp
+index d16d54697a..e5257972ae 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context_object.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ability_context_object.cpp
+@@ -875,9 +875,12 @@ EXPORT AbilityContextBroker* FFIAbilityContextGetBroker()
+         .startAbilityForResultWithOption = FFIAbilityContextStartAbilityForResultWithOption,
+         .startAbilityForResultWithAccount = FFIAbilityContextStartAbilityForResultWithAccount,
+         .startAbilityForResultWithAccountAndOption = FFIAbilityContextStartAbilityForResultWithAccountAndOption,
+-        .requestPermissionsFromUser = FFIAbilityContextRequestPermissionsFromUser,
+-        .setMissionLabel = FFIAbilityContextSetMissionLabel,
+-        .setMissionIcon = FFIAbilityContextSetMissionIcon };
++        .requestPermissionsFromUser = FFIAbilityContextRequestPermissionsFromUser
++#ifdef SUPPORT_GRAPHICS
++        , .setMissionLabel = FFIAbilityContextSetMissionLabel,
++        .setMissionIcon = FFIAbilityContextSetMissionIcon
++#endif
++    };
+     return &contextFuncs;
+ }
+ 
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ui_ability.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ui_ability.cpp
+index 00d85a5b02..66b4ab1db0 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ui_ability.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/cj_ui_ability.cpp
+@@ -56,23 +56,39 @@ const std::string SUPPORT_CONTINUE_PAGE_STACK_PROPERTY_NAME = "ohos.extra.param.
+ // Numerical base (radix) that determines the valid characters and their interpretation.
+ const int32_t BASE_DISPLAY_ID_NUM (10);
+ #endif
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
+ const char* CJWINDOW_FFI_LIBNAME = "libcj_window_ffi.z.so";
+ const char* FUNC_CREATE_CJWINDOWSTAGE = "OHOS_CreateCJWindowStage";
++using CFFICreateCJWindowStage = int64_t (*)(std::shared_ptr<Rosen::WindowScene>&);
++#endif
++#endif
+ constexpr const int32_t API12 = 12;
+ constexpr const int32_t API_VERSION_MOD = 100;
+-using CFFICreateCJWindowStage = int64_t (*)(std::shared_ptr<Rosen::WindowScene>&);
+ 
+ const char* CJ_ABILITY_LIBNAME = "libcj_ability_ffi.z.so";
+ const char* CJ_APP_CTX_FUNC = "OHOS_CjAppCtxFunc";
++#if defined(SUPPORT_GRAPHICS) && defined(SUPPORT_SCREEN)
+ const char* CJ_APP_CTX_WINDOW_FUNC = "OHOS_CjAppCtxWindowFunc";
++#endif
+ 
+ const char* CJ_IPC_LIBNAME = "libcj_ipc_ffi.z.so";
+ const char* FUNC_GET_NATIVE_REMOTEOBJECT = "OHOS_CallGetNativeRemoteObject";
+ 
++#if defined(SUPPORT_GRAPHICS) && defined(SUPPORT_SCREEN)
+ const char* CJ_INSIGHT_LIBNAME = "libcj_insight_intent_executor.z.so";
++#endif
++#if defined(SUPPORT_GRAPHICS) && defined(SUPPORT_SCREEN)
+ const char* FUNC_TRIGGER_CALLBACK_INNER = "OHOS_CallTriggerCallbackInner";
++#endif
++#if defined(SUPPORT_GRAPHICS) && defined(SUPPORT_SCREEN)
+ const char* FUNC_EXECUTE_INSIGHT_INTENT = "OHOS_CallExecuteInsightIntent";
++#endif
+ 
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
+ sptr<Rosen::CJWindowStageImpl> CreateCJWindowStage(std::shared_ptr<Rosen::WindowScene> windowScene)
+ {
+     static void* handle = nullptr;
+@@ -94,6 +110,10 @@ sptr<Rosen::CJWindowStageImpl> CreateCJWindowStage(std::shared_ptr<Rosen::Window
+     auto id = func(windowScene);
+     return OHOS::FFI::FFIData::GetData<Rosen::CJWindowStageImpl>(id);
+ }
++#endif
++#endif
++#endif
++#endif
+ }
+ 
+ UIAbility *CJUIAbility::Create(const std::unique_ptr<Runtime> &runtime)
+@@ -103,6 +123,7 @@ UIAbility *CJUIAbility::Create(const std::unique_ptr<Runtime> &runtime)
+ 
+ CJUIAbility::CJUIAbility(CJRuntime &cjRuntime) : cjRuntime_(cjRuntime)
+ {
++    (void)cjRuntime_;
+     TAG_LOGD(AAFwkTag::UIABILITY, "called");
+ }
+ 
+@@ -178,6 +199,10 @@ void CJUIAbility::CallAppCtxFunc(CjAppCtxFuncType type, int64_t id)
+     }
+ }
+ 
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
+ void CJUIAbility::CallAppCtxWindowFunc(CjAppCtxFuncType type, int64_t id, sptr<Rosen::CJWindowStageImpl> window)
+ {
+     if (cjAppHandle_ != nullptr) {
+@@ -191,6 +216,10 @@ void CJUIAbility::CallAppCtxWindowFunc(CjAppCtxFuncType type, int64_t id, sptr<R
+         func(static_cast<int32_t>(type), id, windowStage);
+     }
+ }
++#endif
++#endif
++#endif
++#endif
+ 
+ void CJUIAbility::OnStart(const Want &want, sptr<AAFwk::SessionInfo> sessionInfo)
+ {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/js_ui_ability.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/js_ui_ability.cpp
+index 5bea69a99e..f4b518b07a 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/js_ui_ability.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ability_runtime/js_ui_ability.cpp
+@@ -1568,6 +1568,7 @@ int32_t JsUIAbility::OnCollaborate(WantParams &wantParam)
+ }
+ #endif
+ 
++#ifdef SUPPORT_SCREEN
+ void JsUIAbility::OnAbilityRequestFailure(const std::string &requestId, const AppExecFwk::ElementName &element,
+     const std::string &message, int32_t resultCode)
+ {
+@@ -1595,6 +1596,7 @@ void JsUIAbility::OnAbilityRequestSuccess(const std::string &requestId, const Ap
+     }
+     abilityContext->OnRequestSuccess(requestId, element, message);
+ }
++#endif
+ 
+ int32_t JsUIAbility::OnContinue(WantParams &wantParams, bool &isAsyncOnContinue,
+     const AppExecFwk::AbilityInfo &abilityInfo)
+@@ -2376,6 +2378,7 @@ bool JsUIAbility::BackPressDefaultValue()
+     return CheckSatisfyTargetAPIVersion(API12) ? true : false;
+ }
+ 
++#ifdef SUPPORT_SCREEN
+ void JsUIAbility::OnAfterFocusedCommon(bool isFocused)
+ {
+     auto abilityContext = GetAbilityContext();
+@@ -2396,9 +2399,11 @@ void JsUIAbility::OnAfterFocusedCommon(bool isFocused)
+         applicationContext->DispatchWindowStageUnfocus(ability, stage);
+     }
+ }
++#endif
+ 
+ void JsUIAbility::SetContinueState(int32_t state)
+ {
++#ifdef SUPPORT_SCREEN
+     if (scene_ == nullptr) {
+         TAG_LOGW(AAFwkTag::UIABILITY, "windowScene is nullptr.");
+         return;
+@@ -2410,10 +2415,12 @@ void JsUIAbility::SetContinueState(int32_t state)
+     }
+     window->SetContinueState(state);
+     TAG_LOGI(AAFwkTag::UIABILITY, "window SetContinueState, state: %{public}d.", state);
++#endif
+ }
+ 
+ void JsUIAbility::NotifyWindowDestroy()
+ {
++#ifdef SUPPORT_SCREEN
+     if (scene_ == nullptr) {
+         TAG_LOGE(AAFwkTag::UIABILITY, "windowScene is nullptr.");
+         return;
+@@ -2423,8 +2430,10 @@ void JsUIAbility::NotifyWindowDestroy()
+     if (ret != Rosen::WMError::WM_OK) {
+         TAG_LOGW(AAFwkTag::UIABILITY, "scene return error.");
+     }
++#endif
+ }
+ 
++#ifdef SUPPORT_SCREEN
+ void JsUIAbility::RegisterDelayResultCallback(const std::shared_ptr<InsightIntentExecuteParam> &executeParam)
+ {
+     auto delayResultCallback = [intentId = executeParam->insightIntentId_, token = token_]
+@@ -2442,5 +2451,6 @@ void JsUIAbility::RegisterDelayResultCallback(const std::shared_ptr<InsightInten
+     InsightIntentDelayResultCallbackMgr::GetInstance().AddDelayResultCallback(
+         executeParam->insightIntentId_, {delayResultCallback, isDecorator});
+ }
++#endif
+ } // namespace AbilityRuntime
+ } // namespace OHOS
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.cpp
+index 21be8f47f4..2dc161f09b 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.cpp
+@@ -30,7 +30,7 @@
+ #include "ui_content.h"
+ #include "view_data.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_save_request_callback.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_save_request_callback.cpp
+index 641fd54b8b..48d4b4b5d9 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_save_request_callback.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/auto_fill_extension_ability/js_save_request_callback.cpp
+@@ -27,7 +27,7 @@
+ #include "ui_content.h"
+ #include "view_data.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/configuration_utils.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/configuration_utils.cpp
+index 8341c9a09f..4aa50921ff 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/configuration_utils.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/configuration_utils.cpp
+@@ -19,7 +19,7 @@
+ #include "hilog_tag_wrapper.h"
+ #include "hitrace_meter.h"
+ #ifdef SUPPORT_GRAPHICS
+-#include "window.h"
++#include "wm/window.h"
+ #endif
+ 
+ namespace OHOS {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/fa_ability_thread.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/fa_ability_thread.cpp
+index 38e740709c..a7bf7d12e8 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/fa_ability_thread.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/fa_ability_thread.cpp
+@@ -1488,6 +1488,13 @@ int FAAbilityThread::CreateModalUIExtension(const Want &want)
+     return currentAbility_->CreateModalUIExtension(want);
+ }
+ #endif //SUPPORT_SCREEN
++#ifndef SUPPORT_SCREEN
++int FAAbilityThread::CreateModalUIExtension(const Want &want)
++{
++    (void)want;
++    return -1;
++}
++#endif
+ void FAAbilityThread::UpdateSessionToken(sptr<IRemoteObject> sessionToken)
+ {
+     if (currentAbility_ == nullptr) {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/js_ui_extension_callback.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/js_ui_extension_callback.cpp
+index f50f6b237b..8ec16c5bdc 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/js_ui_extension_callback.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/js_ui_extension_callback.cpp
+@@ -198,6 +198,28 @@ void JsUIExtensionCallback::CallJsResult(int32_t resultCode, const AAFwk::Want &
+     TAG_LOGI(AAFwkTag::UI_EXT, "end");
+ }
+ 
++#else
++void JsUIExtensionCallback::SetJsCallbackObject(napi_value jsCallbackObject)
++{
++    (void)jsCallbackObject;
++}
++
++void JsUIExtensionCallback::OnError(int32_t number)
++{
++    (void)number;
++}
++
++void JsUIExtensionCallback::OnResult(int32_t resultCode, const AAFwk::Want &want)
++{
++    (void)resultCode;
++    (void)want;
++}
++
++void JsUIExtensionCallback::CallJsResult(int32_t resultCode, const AAFwk::Want &want)
++{
++    (void)resultCode;
++    (void)want;
++}
+ #endif // SUPPORT_SCREEN
+ void JsUIExtensionCallback::CallJsError(int32_t number)
+ {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability.cpp
+index d94fef879d..c350c3126a 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability.cpp
+@@ -221,9 +221,11 @@ void UIAbility::AttachAbilityContext(const std::shared_ptr<AbilityRuntime::Abili
+         auto resourceManager = abilityContext->GetResourceManager();
+         resourceConfig.UpdateResConfig(config, resourceManager);
+         auto diffConfiguration = std::make_shared<AppExecFwk::Configuration>(config);
++#ifdef SUPPORT_SCREEN
+         if (abilitySptr->GetScene()) {
+             abilitySptr->GetScene()->UpdateConfigurationForSpecified(diffConfiguration, resourceManager);
+         }
++#endif
+         abilitySptr->OnConfigurationUpdated(config);
+     });
+ }
+@@ -395,6 +397,7 @@ bool UIAbility::ShouldRecoverState(const AAFwk::Want &want)
+     return true;
+ }
+ 
++#ifdef SUPPORT_SCREEN
+ bool UIAbility::ShouldDefaultRecoverState(const AAFwk::Want &want)
+ {
+     auto launchParam = GetLaunchParam();
+@@ -406,6 +409,13 @@ bool UIAbility::ShouldDefaultRecoverState(const AAFwk::Want &want)
+     }
+     return false;
+ }
++#else
++bool UIAbility::ShouldDefaultRecoverState(const AAFwk::Want &want)
++{
++    (void)want;
++    return false;
++}
++#endif
+ 
+ void UIAbility::NotifyContinuationResult(const AAFwk::Want &want, bool success)
+ {
+@@ -437,11 +447,13 @@ void UIAbility::OnConfigurationUpdatedNotify(const AppExecFwk::Configuration &co
+         ResourceConfigHelper resourceConfig;
+         InitConfigurationProperties(newConfig, resourceConfig);
+         resourceConfig.UpdateResConfig(newConfig, resourceManager);
++#ifdef SUPPORT_SCREEN
+         auto windowScene = GetScene();
+         if (windowScene) {
+             windowScene->UpdateConfigurationForSpecified(
+                 diffConfiguration, resourceManager);
+         }
++#endif
+     } else {
+         ResourceConfigHelper resourceConfig;
+         InitConfigurationProperties(configuration, resourceConfig);
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_impl.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_impl.cpp
+index f6576890d1..4046496c1b 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_impl.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_impl.cpp
+@@ -271,6 +271,14 @@ bool UIAbilityImpl::PrepareTerminateAbility(std::function<void(bool)> callback,
+     return true;
+ }
+ #endif
++#ifndef SUPPORT_SCREEN
++bool UIAbilityImpl::PrepareTerminateAbility(std::function<void(bool)> callback, bool &isAsync)
++{
++    (void)callback;
++    isAsync = false;
++    return false;
++}
++#endif
+ void UIAbilityImpl::SendResult(int requestCode, int resultCode, const AAFwk::Want &resultData)
+ {
+     TAG_LOGD(AAFwkTag::UIABILITY, "called");
+@@ -625,7 +633,9 @@ void UIAbilityImpl::OnWillBackground()
+         TAG_LOGE(AAFwkTag::UIABILITY, "null ability_");
+         return;
+     }
++#ifdef SUPPORT_SCREEN
+     ability_->OnWillBackground();
++#endif
+ }
+ 
+ bool UIAbilityImpl::AbilityTransaction(const AAFwk::Want &want, const AAFwk::LifeCycleStateInfo &targetState)
+@@ -942,6 +952,14 @@ void UIAbilityImpl::ExecuteInsightIntentBackgroundAlreadyStart(const Want &want,
+     ability_->ExecuteInsightIntentBackground(want, executeParam, std::move(callback));
+ }
+ #endif
++#ifndef SUPPORT_SCREEN
++bool UIAbilityImpl::HandleExecuteInsightIntentBackground(const AAFwk::Want &want, bool onlyExecuteIntent)
++{
++    (void)want;
++    (void)onlyExecuteIntent;
++    return false;
++}
++#endif
+ 
+ void UIAbilityImpl::ScheduleCollaborate(const Want &want)
+ {
+@@ -950,7 +968,9 @@ void UIAbilityImpl::ScheduleCollaborate(const Want &want)
+         TAG_LOGE(AAFwkTag::UIABILITY, "null ability_");
+         return;
+     }
++#ifdef SUPPORT_SCREEN
+     ability_->HandleCollaboration(want);
++#endif
+ }
+ 
+ void UIAbilityImpl::ScheduleAbilityRequestFailure(const std::string &requestId, const AppExecFwk::ElementName &element,
+@@ -961,7 +981,9 @@ void UIAbilityImpl::ScheduleAbilityRequestFailure(const std::string &requestId,
+         TAG_LOGE(AAFwkTag::UIABILITY, "null ability_");
+         return;
+     }
++#ifdef SUPPORT_SCREEN
+     ability_->OnAbilityRequestFailure(requestId, element, message, resultCode);
++#endif
+ }
+ 
+ void UIAbilityImpl::ScheduleAbilityRequestSuccess(const std::string &requestId, const AppExecFwk::ElementName &element)
+@@ -974,7 +996,9 @@ void UIAbilityImpl::ScheduleAbilityRequestSuccess(const std::string &requestId,
+     nlohmann::json jsonObject = nlohmann::json {
+         { JSON_KEY_ERR_MSG, "Succeeded" },
+     };
++#ifdef SUPPORT_SCREEN
+     ability_->OnAbilityRequestSuccess(requestId, element, jsonObject.dump());
++#endif
+ }
+ 
+ #ifdef SUPPORT_SCREEN
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_thread.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_thread.cpp
+index a83b78fa20..534e17c3c6 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_thread.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_ability_thread.cpp
+@@ -675,6 +675,13 @@ int UIAbilityThread::CreateModalUIExtension(const Want &want)
+     return currentAbility_->CreateModalUIExtension(want);
+ }
+ #endif //SUPPORT_SCREEN
++#ifndef SUPPORT_SCREEN
++int UIAbilityThread::CreateModalUIExtension(const Want &want)
++{
++    (void)want;
++    return -1;
++}
++#endif
+ void UIAbilityThread::UpdateSessionToken(sptr<IRemoteObject> sessionToken)
+ {
+     if (currentAbility_ == nullptr) {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/js_ui_extension.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/js_ui_extension.cpp
+index 221314ebc6..98c4ee88ed 100755
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/js_ui_extension.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/js_ui_extension.cpp
+@@ -183,7 +183,9 @@ void JsUIExtension::Init(const std::shared_ptr<AbilityLocalRecord> &record,
+     SetExtensionCommon(
+         JsExtensionCommon::Create(jsRuntime_, static_cast<NativeReference&>(*jsObj_), shellContextRef_));
+     handler_ = handler;
++#ifdef SUPPORT_GRAPHICS
+     RegisterDisplayInfoChangedListener();
++#endif
+ }
+ 
+ void JsUIExtension::CreateJSContext(napi_env env, napi_value &contextObj,
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/ui_extension.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/ui_extension.cpp
+index 4f010d4e00..b8db5f6c9d 100755
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/ui_extension.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_ability/ui_extension.cpp
+@@ -320,11 +320,13 @@ void UIExtension::OnConfigurationUpdated(const AppExecFwk::Configuration &config
+         if (newConfig.GetItemSize() == 0) {
+             return;
+         }
++#ifdef SUPPORT_SCREEN
+         if (context->GetWindow()) {
+             TAG_LOGI(AAFwkTag::UI_EXT, "newConfig: %{public}s", newConfig.GetName().c_str());
+             auto diffConfiguration = std::make_shared<AppExecFwk::Configuration>(newConfig);
+             context->GetWindow()->UpdateConfigurationForSpecified(diffConfiguration, context->GetResourceManager());
+         }
++#endif
+     } else {
+         auto configUtils = std::make_shared<ConfigurationUtils>();
+         configUtils->UpdateGlobalConfig(configuration, context->GetConfiguration(), context->GetResourceManager());
+@@ -349,11 +351,13 @@ void UIExtension::OnAbilityConfigurationUpdated(const AppExecFwk::Configuration
+     }
+     auto configUtils = std::make_shared<ConfigurationUtils>();
+     configUtils->UpdateAbilityConfig(configuration, context->GetResourceManager());
++#ifdef SUPPORT_SCREEN
+     if (context->GetWindow()) {
+         TAG_LOGI(AAFwkTag::UI_EXT, "newConfig: %{public}s", configuration.GetName().c_str());
+         auto diffConfiguration = std::make_shared<AppExecFwk::Configuration>(configuration);
+         context->GetWindow()->UpdateConfigurationForSpecified(diffConfiguration, context->GetResourceManager());
+     }
++#endif
+ }
+ 
+ void UIExtension::RegisterAbilityConfigUpdateCallback()
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_base.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_base.cpp
+index c49ed67433..12fa569a23 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_base.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_base.cpp
+@@ -68,7 +68,9 @@ std::shared_ptr<ExtensionCommon> CJUIExtensionBase::Init(const std::shared_ptr<A
+     }
+ 
+     handler_ = handler;
++#ifdef SUPPORT_GRAPHICS
+     RegisterDisplayInfoChangedListener();
++#endif
+ 
+     return CJExtensionCommon::Create(cjObj);
+ }
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_content_session.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_content_session.cpp
+index 67a9c2556d..9264fcff1d 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_content_session.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_content_session.cpp
+@@ -32,7 +32,7 @@
+ #include "ui_content.h"
+ #endif // SUPPORT_SCREEN
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+@@ -123,6 +123,7 @@ int32_t CJUIExtensionContentSession::SetWindowPrivacyMode(bool isPrivacyMode)
+ int32_t CJUIExtensionContentSession::StartAbilityByType(const std::string &type, AAFwk::WantParams &wantParam,
+     const std::shared_ptr<CjUIExtensionCallback> &uiExtensionCallbacks)
+ {
++#ifdef SUPPORT_SCREEN
+     if (uiWindow_ == nullptr || uiWindow_->GetUIContent() == nullptr) {
+         TAG_LOGE(AAFwkTag::UI_EXT, "null uiContent");
+         return static_cast<int32_t>(AbilityErrorCode::ERROR_CODE_INNER);
+@@ -157,6 +158,12 @@ int32_t CJUIExtensionContentSession::StartAbilityByType(const std::string &type,
+     uiExtensionCallbacks->SetUIContent(uiContent);
+     uiExtensionCallbacks->SetSessionId(sessionId);
+     return static_cast<int32_t>(AbilityErrorCode::ERROR_OK);
++#else
++    (void)type;
++    (void)wantParam;
++    (void)uiExtensionCallbacks;
++    return static_cast<int32_t>(AbilityErrorCode::ERROR_CODE_INNER);
++#endif
+ }
+ 
+ #ifdef SUPPORT_SCREEN
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_context.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_context.cpp
+index fd015a73a1..8a2570ca8e 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_context.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/cj_ui_extension_context.cpp
+@@ -260,6 +260,7 @@ int32_t CJUIExtensionContextImpl::TerminateSelfWithResult(AAFwk::Want& want, int
+     }
+     auto token = context->GetToken();
+     AAFwk::AbilityManagerClient::GetInstance()->TransferAbilityResultForExtension(token, resultCode, want);
++#ifdef SUPPORT_SCREEN
+     sptr<Rosen::Window> uiWindow = context->GetWindow();
+     if (!uiWindow) {
+         TAG_LOGE(AAFwkTag::UI_EXT, "null uiWindow");
+@@ -269,6 +270,7 @@ int32_t CJUIExtensionContextImpl::TerminateSelfWithResult(AAFwk::Want& want, int
+     if (ret != Rosen::WMError::WM_OK) {
+         return static_cast<int32_t>(AbilityErrorCode::ERROR_CODE_INVALID_PARAM);
+     }
++#endif
+     return static_cast<int32_t>(GetJsErrorCodeByNativeError(context->TerminateSelf()));
+ }
+ 
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_base.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_base.cpp
+index 8fba8cc588..58a8532261 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_base.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_base.cpp
+@@ -169,7 +169,9 @@ std::shared_ptr<ExtensionCommon> JsUIExtensionBase::Init(const std::shared_ptr<A
+ 
+     BindContext();
+     handler_ = handler;
++#ifdef SUPPORT_GRAPHICS
+     RegisterDisplayInfoChangedListener();
++#endif
+     return JsExtensionCommon::Create(jsRuntime_, static_cast<NativeReference&>(*jsObj_), shellContextRef_);
+ }
+ 
+@@ -964,11 +966,13 @@ void JsUIExtensionBase::OnConfigurationUpdated(const AppExecFwk::Configuration &
+         if (newConfig.GetItemSize() == 0) {
+             return;
+         }
++#ifdef SUPPORT_SCREEN
+         if (context_->GetWindow()) {
+             TAG_LOGI(AAFwkTag::UIABILITY, "newConfig: %{public}s", newConfig.GetName().c_str());
+             auto diffConfiguration = std::make_shared<AppExecFwk::Configuration>(newConfig);
+             context_->GetWindow()->UpdateConfigurationForSpecified(diffConfiguration, context_->GetResourceManager());
+         }
++#endif
+     } else {
+         auto configUtils = std::make_shared<ConfigurationUtils>();
+         configUtils->UpdateGlobalConfig(configuration, context_->GetConfiguration(), context_->GetResourceManager());
+@@ -990,11 +994,13 @@ void JsUIExtensionBase::OnAbilityConfigurationUpdated(const AppExecFwk::Configur
+     auto configUtils = std::make_shared<ConfigurationUtils>();
+     configUtils->UpdateAbilityConfig(configuration, context_->GetResourceManager());
+ 
++#ifdef SUPPORT_SCREEN
+     if (context_->GetWindow()) {
+         TAG_LOGI(AAFwkTag::UIABILITY, "newConfig: %{public}s", configuration.GetName().c_str());
+         auto diffConfiguration = std::make_shared<AppExecFwk::Configuration>(configuration);
+         context_->GetWindow()->UpdateConfigurationForSpecified(diffConfiguration, context_->GetResourceManager());
+     }
++#endif
+ 
+     ConfigurationUpdated();
+ }
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_content_session.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_content_session.cpp
+index c7dd0f3ef7..791af5b9c0 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_content_session.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_content_session.cpp
+@@ -38,7 +38,7 @@
+ #include "ui_content.h"
+ #endif // SUPPORT_SCREEN
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_context.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_context.cpp
+index 79ef1a8124..1df9d1d182 100755
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_context.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/js_ui_extension_context.cpp
+@@ -23,6 +23,7 @@
+ #include "event_handler.h"
+ #include "hilog_tag_wrapper.h"
+ #include "hitrace_meter.h"
++#include "ipc_skeleton.h"
+ #include "js_extension_context.h"
+ #include "js_error_utils.h"
+ #include "js_data_struct_converter.h"
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/ui_extension_context.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/ui_extension_context.cpp
+index 57b6d58806..afdd375cf2 100755
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/ui_extension_context.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_base/ui_extension_context.cpp
+@@ -30,7 +30,9 @@ namespace OHOS {
+ namespace AbilityRuntime {
+ const size_t UIExtensionContext::CONTEXT_TYPE_ID(std::hash<const char*> {} ("UIExtensionContext"));
+ int UIExtensionContext::ILLEGAL_REQUEST_CODE(-1);
++#ifdef SUPPORT_SCREEN
+ constexpr const char* REQUEST_COMPONENT_TERMINATE_KEY = "ohos.param.key.requestComponentTerminate";
++#endif
+ constexpr const char* UIEXTENSION_TARGET_TYPE_KEY = "ability.want.params.uiExtensionTargetType";
+ constexpr const char* FLAG_AUTH_READ_URI_PERMISSION = "ability.want.params.uriPermissionFlag";
+ 
+@@ -414,6 +416,7 @@ void UIExtensionContext::SetAbilityColorMode(int32_t colorMode)
+ void UIExtensionContext::RequestComponentTerminate()
+ {
+     TAG_LOGD(AAFwkTag::CONTEXT, "RequestComponentTerminate called");
++#ifdef SUPPORT_SCREEN
+     if (!window_) {
+         TAG_LOGE(AAFwkTag::CONTEXT, "null window_");
+         return;
+@@ -424,6 +427,7 @@ void UIExtensionContext::RequestComponentTerminate()
+     if (ret != Rosen::WMError::WM_OK) {
+         TAG_LOGE(AAFwkTag::CONTEXT, "transfer extension data failed, ret:%{public}d", ret);
+     }
++#endif
+ }
+ 
+ bool UIExtensionContext::IsTerminating()
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_callback.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_callback.cpp
+index 0a75887e81..979ef48f42 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_callback.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_extension_callback.cpp
+@@ -46,6 +46,20 @@ void UIExtensionCallback::CloseModalUIExtension()
+     }
+     uiContent_->CloseModalUIExtension(sessionId_);
+ }
++#else
++void UIExtensionCallback::SetUIContent(Ace::UIContent* uiContent)
++{
++    (void)uiContent;
++}
++
++void UIExtensionCallback::OnRelease(int32_t code)
++{
++    (void)code;
++}
++
++void UIExtensionCallback::CloseModalUIExtension()
++{
++}
+ #endif // SUPPORT_SCREEN
+ void UIExtensionCallback::OnRequestSuccess(const std::string& name)
+ {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_service_extension_ability/js_ui_service_extension.cpp b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_service_extension_ability/js_ui_service_extension.cpp
+index 8f1e045488..bf08daa88b 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_service_extension_ability/js_ui_service_extension.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/ability/native/ui_service_extension_ability/js_ui_service_extension.cpp
+@@ -39,13 +39,17 @@
+ #include "napi_common_configuration.h"
+ #include "napi_common_want.h"
+ #include "napi_remote_object.h"
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_GRAPHICS
+ #include "scene_board_judgement.h"
++#endif
++#endif
+ #include "ability_context.h"
+ #include "session_info.h"
+ #include "ui_service_extension_connection_constants.h"
+ #include "window_scene.h"
+ #include "wm_common.h"
+-#include "window.h"
++#include "wm/window.h"
+ #ifdef SUPPORT_GRAPHICS
+ #include "iservice_registry.h"
+ #include "system_ability_definition.h"
+@@ -191,6 +195,7 @@ void JsUIServiceExtension::Init(const std::shared_ptr<AbilityLocalRecord> &recor
+     ListenWMS();
+ }
+ 
++#ifdef SUPPORT_GRAPHICS
+ void JsUIServiceExtension::SystemAbilityStatusChangeListener::OnAddSystemAbility(int32_t systemAbilityId,
+     const std::string& deviceId)
+ {
+@@ -199,6 +204,7 @@ void JsUIServiceExtension::SystemAbilityStatusChangeListener::OnAddSystemAbility
+         Rosen::DisplayManager::GetInstance().RegisterDisplayListener(tmpDisplayListener_);
+     }
+ }
++#endif
+ 
+ void JsUIServiceExtension::BindContext(napi_env env, napi_value obj)
+ {
+@@ -248,6 +254,7 @@ void JsUIServiceExtension::OnStart(const AAFwk::Want &want)
+     TAG_LOGI(AAFwkTag::UISERVC_EXT, "call");
+ 
+     auto context = GetContext();
++#ifdef SUPPORT_GRAPHICS
+     if (context != nullptr) {
+         int32_t displayId = AAFwk::DisplayUtil::GetDefaultDisplayId();
+         displayId = want.GetIntParam(Want::PARAM_RESV_DISPLAY_ID, displayId);
+@@ -255,6 +262,7 @@ void JsUIServiceExtension::OnStart(const AAFwk::Want &want)
+         auto configUtils = std::make_shared<ConfigurationUtils>();
+         configUtils->InitDisplayConfig(displayId, context->GetConfiguration(), context->GetResourceManager());
+     }
++#endif
+ 
+     HandleScope handleScope(jsRuntime_);
+     napi_env env = jsRuntime_.GetNapiEnv();
+diff --git a/foundation/ability/ability_runtime/frameworks/native/appkit/app/main_thread.cpp b/foundation/ability/ability_runtime/frameworks/native/appkit/app/main_thread.cpp
+index 0de8a685b4..b77b2a8e49 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/appkit/app/main_thread.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/appkit/app/main_thread.cpp
+@@ -1983,6 +1983,7 @@ void MainThread::HandleLaunchApplication(const AppLaunchData &appLaunchData, con
+ 
+     Configuration appConfig = config;
+     ParseAppConfigurationParams(bundleInfo.applicationInfo.configuration, appConfig);
++#if defined(SUPPORT_GRAPHICS) && defined(SUPPORT_APP_PREFERRED_LANGUAGE)
+     if (Global::I18n::PreferredLanguage::IsSetAppPreferredLanguage()) {
+         std::string preferredLanguage = Global::I18n::PreferredLanguage::GetAppPreferredLanguage();
+         appConfig.AddItem(AAFwk::GlobalConfigurationKey::SYSTEM_LANGUAGE, preferredLanguage);
+@@ -1990,6 +1991,7 @@ void MainThread::HandleLaunchApplication(const AppLaunchData &appLaunchData, con
+         appConfig.AddItem(AAFwk::GlobalConfigurationKey::SYSTEM_LOCALE,
+             AbilityRuntime::ApplicationConfigurationManager::GetUpdatedLocale(locale, preferredLanguage));
+     }
++#endif
+     HandleConfigByPlugin(appConfig, bundleInfo);
+     std::string systemSizeScale = appConfig.GetItem(AAFwk::GlobalConfigurationKey::APP_FONT_SIZE_SCALE);
+     if (!systemSizeScale.empty() && systemSizeScale.compare(DEFAULT_APP_FONT_SIZE_SCALE) == 0) {
+@@ -3318,6 +3320,7 @@ void MainThread::LoadAbilityLibrary(const std::vector<std::string> &libraryPaths
+ #endif  // ABILITY_LIBRARY_LOADER
+ }
+ 
++#ifdef SUPPORT_SCREEN
+ void MainThread::LoadAceAbilityLibrary()
+ {
+     void *AceAbilityLib = nullptr;
+@@ -3330,6 +3333,7 @@ void MainThread::LoadAceAbilityLibrary()
+         handleAbilityLib_.emplace_back(AceAbilityLib);
+     }
+ }
++#endif
+ 
+ void MainThread::LoadAppLibrary()
+ {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/appkit/app/ohos_application.cpp b/foundation/ability/ability_runtime/frameworks/native/appkit/app/ohos_application.cpp
+index 603777aba2..c9e93945c1 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/appkit/app/ohos_application.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/appkit/app/ohos_application.cpp
+@@ -45,7 +45,7 @@
+ #include "application_configuration_manager.h"
+ #ifdef SUPPORT_GRAPHICS
+ #include "display_manager.h"
+-#include "window.h"
++#include "wm/window.h"
+ #endif
+ 
+ namespace OHOS {
+diff --git a/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/appfreeze_inner.cpp b/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/appfreeze_inner.cpp
+index bf75dc743e..325e886d32 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/appfreeze_inner.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/appfreeze_inner.cpp
+@@ -36,6 +36,7 @@
+ #include "parameters.h"
+ #include "unique_fd.h"
+ #include "input_manager.h"
++#include "ipc_skeleton.h"
+ 
+ namespace OHOS {
+ using AbilityRuntime::FreezeUtil;
+diff --git a/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/watchdog.cpp b/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/watchdog.cpp
+index 1f1dd667df..99e9c5b5e2 100644
+--- a/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/watchdog.cpp
++++ b/foundation/ability/ability_runtime/frameworks/native/appkit/dfr/watchdog.cpp
+@@ -213,6 +213,11 @@ void Watchdog::SetBgWorkingThreadStatus(const bool isBgWorkingThread)
+ void Watchdog::Timer()
+ {
+     std::unique_lock<std::mutex> lock(cvMutex_);
++    char appFreezeDisable[8] = {0};
++    if (GetParameter("persist.sys.appfreeze.disable", "0", appFreezeDisable, sizeof(appFreezeDisable) - 1) > 0 &&
++        appFreezeDisable[0] == '1') {
++        return;
++    }
+     if (stopWatchdog_) {
+         TAG_LOGD(AAFwkTag::APPDFR, "stoped");
+         return;
+diff --git a/foundation/ability/ability_runtime/interfaces/inner_api/page_config_manager/src/page_config_manager.cpp b/foundation/ability/ability_runtime/interfaces/inner_api/page_config_manager/src/page_config_manager.cpp
+index 54a1b53616..e93ff577ad 100644
+--- a/foundation/ability/ability_runtime/interfaces/inner_api/page_config_manager/src/page_config_manager.cpp
++++ b/foundation/ability/ability_runtime/interfaces/inner_api/page_config_manager/src/page_config_manager.cpp
+@@ -20,7 +20,7 @@
+ 
+ #include "ability_manager_errors.h"
+ #include "hilog_tag_wrapper.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS::AbilityRuntime {
+ namespace {
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/ability_runtime/ability_context_impl.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/ability_runtime/ability_context_impl.h
+index 0f31410690..bcdcaf059c 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/ability_runtime/ability_context_impl.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/ability_runtime/ability_context_impl.h
+@@ -358,6 +358,27 @@ public:
+     }
+ 
+     static int32_t TransferRestartWSError(Rosen::WSError srcError);
++#else
++    ErrCode RevokeDelegator() override
++    {
++        return -1;
++    }
++    inline bool GetHookOff() override
++    {
++        return hookOff_;
++    }
++    inline void SetHookOff(bool hookOff) override
++    {
++        hookOff_ = hookOff;
++    }
++    bool IsHook() override
++    {
++        return isHook_;
++    }
++    void SetHook(bool isHook) override
++    {
++        isHook_ = isHook;
++    }
+ #endif
+ 
+     /**
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_ability.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_ability.h
+index b042616cc8..8fa2a43f18 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_ability.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_ability.h
+@@ -302,13 +302,29 @@ private:
+     std::shared_ptr<AppExecFwk::ACJDelegatorAbilityProperty> CreateADelegatorAbilityProperty();
+     sptr<IRemoteObject> SetNewRuleFlagToCallee(int64_t remoteJsObj);
+     void SetAbilityContext(const std::shared_ptr<AbilityInfo> &abilityInfo);
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
+     void InitSceneDoOnForeground(std::shared_ptr<Rosen::WindowScene> scene, const Want &want);
++#endif
++#endif
++#endif
++#endif
+     void AddLifecycleEventBeforeCall(FreezeUtil::TimeoutState state, const std::string &methodName) const;
+     void AddLifecycleEventAfterCall(FreezeUtil::TimeoutState state, const std::string &methodName) const;
+     bool CheckSatisfyTargetAPIVersion(int32_t targetAPIVersion);
+     bool BackPressDefaultValue();
+     void CallAppCtxFunc(CjAppCtxFuncType type, int64_t id);
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
++#ifdef SUPPORT_GRAPHICS
++#ifdef SUPPORT_SCREEN
+     void CallAppCtxWindowFunc(CjAppCtxFuncType type, int64_t id, sptr<Rosen::CJWindowStageImpl> window);
++#endif
++#endif
++#endif
++#endif
+ 
+     void* cjAppHandle_ = nullptr;
+ 
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_extension_callback.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_extension_callback.h
+index 73effafe42..a75e543416 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_extension_callback.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/cj_ui_extension_callback.h
+@@ -28,7 +28,10 @@ class UIContent;
+ namespace AbilityRuntime {
+ class CjUIExtensionCallback : public std::enable_shared_from_this<CjUIExtensionCallback> {
+ public:
+-    explicit CjUIExtensionCallback() {}
++    explicit CjUIExtensionCallback()
++    {
++        (void)uiContent_;
++    }
+     void OnError(int32_t number);
+     void OnRelease(int32_t code);
+     void OnResult(int32_t resultCode, const AAFwk::Want &want);
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/js_ui_ability.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/js_ui_ability.h
+index e13e0ba1c6..9e8ed0bd11 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/js_ui_ability.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_runtime/js_ui_ability.h
+@@ -185,7 +185,9 @@ public:
+      */
+     void Dump(const std::vector<std::string> &params, std::vector<std::string> &info) override;
+ 
++#ifdef SUPPORT_SCREEN
+     void OnAfterFocusedCommon(bool isFocused) override;
++#endif
+ 
+     /**
+      * @brief Get JsAbility
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_window.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_window.h
+index d1788c49dd..b9aaaf6568 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_window.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ability_window.h
+@@ -24,7 +24,7 @@
+ #include "session_info.h"
+ #include "window_option.h"
+ #include "window_scene.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ #ifdef SUPPORT_SCREEN
+ #include "pixel_map.h"
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.h
+index 421245622b..1e7e5cb625 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_fill_request_callback.h
+@@ -21,7 +21,7 @@
+ #include "session_info.h"
+ #include "view_data.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_save_request_callback.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_save_request_callback.h
+index e52622ee80..845a51d58b 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_save_request_callback.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/auto_fill_extension_ability/js_save_request_callback.h
+@@ -21,7 +21,7 @@
+ #include "session_info.h"
+ #include "view_data.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/cj_ui_extension_object.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/cj_ui_extension_object.h
+index da5690463a..5ff140f28a 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/cj_ui_extension_object.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/cj_ui_extension_object.h
+@@ -21,7 +21,7 @@
+ #include "configuration.h"
+ #include "ohos_application.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ #ifdef WINDOWS_PLATFORM
+ #define CJ_EXPORT __declspec(dllexport)
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/insight_intent_executor/js_insight_intent_page.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/insight_intent_executor/js_insight_intent_page.h
+index 95080fed46..f21f3e4b36 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/insight_intent_executor/js_insight_intent_page.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/insight_intent_executor/js_insight_intent_page.h
+@@ -22,7 +22,7 @@
+ #include "js_insight_intent_utils.h"
+ #include "js_runtime.h"
+ #include "native_reference.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_ability.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_ability.h
+index 150e4501c6..79e8830f36 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_ability.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_ability.h
+@@ -748,8 +748,8 @@ private:
+ 
+     std::string identityToken_;
+     bool showOnLockScreen_ = false;
+-    std::mutex wantMutexlock_;
+ #endif
++    std::mutex wantMutexlock_;
+ };
+ } // namespace AbilityRuntime
+ } // namespace OHOS
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_base.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_base.h
+index 4fcc2b019d..34dde9fdb7 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_base.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_base.h
+@@ -28,7 +28,7 @@
+ #include "cj_ui_extension_content_session.h"
+ #include "ability_result_listener.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ #ifdef SUPPORT_GRAPHICS
+ #include "display_manager.h"
+ #include "window_manager.h"
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_content_session.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_content_session.h
+index a1fee5eae6..8622d8f443 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_content_session.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/cj_ui_extension_content_session.h
+@@ -20,7 +20,7 @@
+ #include "ffi_remote_data.h"
+ #include "session_info.h"
+ #include "start_options.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_base.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_base.h
+index 5db18376fc..a0119b849d 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_base.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_base.h
+@@ -29,7 +29,7 @@
+ #include "ui_extension_context.h"
+ #include "ui_extension_window_command.h"
+ #include "want.h"
+-#include "window.h"
++#include "wm/window.h"
+ #ifdef SUPPORT_GRAPHICS
+ #include "display_manager.h"
+ #include "window_manager.h"
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_content_session.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_content_session.h
+index 99b2ea9f2d..83c17a79d3 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_content_session.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_base/js_ui_extension_content_session.h
+@@ -22,7 +22,7 @@
+ #include "js_runtime_utils.h"
+ #include "session_info.h"
+ #include "start_options.h"
+-#include "window.h"
++#include "wm/window.h"
+ 
+ namespace OHOS {
+ namespace AbilityRuntime {
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_callback.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_callback.h
+index a91cf9f641..b5dac728d7 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_callback.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_extension_callback.h
+@@ -27,7 +27,10 @@ class UIContent;
+ namespace AbilityRuntime {
+ class UIExtensionCallback {
+ public:
+-    UIExtensionCallback() = default;
++    UIExtensionCallback()
++    {
++        (void)uiContent_;
++    }
+     virtual ~UIExtensionCallback() = default;
+     virtual void OnError(int32_t number) = 0;
+     virtual void OnResult(int32_t resultCode, const AAFwk::Want &want) = 0;
+diff --git a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_service_extension_ability/js_ui_service_extension.h b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_service_extension_ability/js_ui_service_extension.h
+index 5d09e0c156..903a67cdad 100644
+--- a/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_service_extension_ability/js_ui_service_extension.h
++++ b/foundation/ability/ability_runtime/interfaces/kits/native/ability/native/ui_service_extension_ability/js_ui_service_extension.h
+@@ -183,8 +183,8 @@ private:
+     int32_t hostWindowIdInStart_ = 0;
+     sptr<UIServiceStubImpl> extensionStub_;
+     std::map<sptr<IRemoteObject>, std::unique_ptr<NativeReference>> hostProxyMap_;
+-    bool firstRequest_ = true;
+ #ifdef SUPPORT_GRAPHICS
++    bool firstRequest_ = true;
+     void InitDisplayId(AAFwk::Want &want, AAFwk::StartOptions &startOptions, napi_env &env, NapiCallbackInfo& info);
+     void OnSceneWillCreated(std::shared_ptr<Rosen::ExtensionWindowConfig> extensionWindowConfig);
+     void OnSceneDidCreated(sptr<Rosen::Window>& window);
+diff --git a/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_client.cpp b/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_client.cpp
+index 98f21764bf..131f5c2fd0 100644
+--- a/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_client.cpp
++++ b/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_client.cpp
+@@ -1548,6 +1548,14 @@ ErrCode AbilityManagerClient::SendDialogResult(const Want &want, const std::stri
+     CHECK_POINTER_RETURN_NOT_CONNECTED(abms);
+     return abms->SendDialogResult(want, dialogSessionId, isAllow);
+ }
++#else
++ErrCode AbilityManagerClient::PrepareTerminateAbility(sptr<IRemoteObject> token,
++    sptr<IPrepareTerminateCallback> callback)
++{
++    (void)token;
++    (void)callback;
++    return ERR_INVALID_VALUE;
++}
+ #endif
+ 
+ ErrCode AbilityManagerClient::DoAbilityForeground(sptr<IRemoteObject> token, uint32_t flag)
+diff --git a/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_service.cpp b/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_service.cpp
+index 4d4bf8f14b..919d3c3b37 100644
+--- a/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_service.cpp
++++ b/foundation/ability/ability_runtime/services/abilitymgr/src/ability_manager_service.cpp
+@@ -121,10 +121,10 @@
+ #include "utils/window_options_utils.h"
+ #include "utils/udmf_utils.h"
+ #include "view_data.h"
++#include "dialog_session_manager.h"
+ #ifdef SUPPORT_GRAPHICS
+ #include "ability_first_frame_state_observer_manager.h"
+ #include "application_anr_listener.h"
+-#include "dialog_session_manager.h"
+ #include "input_manager.h"
+ #include "session_manager_lite.h"
+ #include "session/host/include/zidl/session_interface.h"
+@@ -12019,6 +12019,7 @@ bool AbilityManagerService::CheckUIExtensionCallerIsForeground(const AbilityRequ
+     return false;
+ }
+ 
++#ifdef SUPPORT_GRAPHICS
+ bool AbilityManagerService::CheckStartCallHasFloatingWindowForUIExtension(const sptr<IRemoteObject> &callerToken)
+ {
+     if (Rosen::SceneBoardJudgement::IsSceneBoardEnabled()) {
+@@ -12038,6 +12039,13 @@ bool AbilityManagerService::CheckStartCallHasFloatingWindowForUIExtension(const
+     }
+     return false;
+ }
++#else
++bool AbilityManagerService::CheckStartCallHasFloatingWindowForUIExtension(const sptr<IRemoteObject> &callerToken)
++{
++    (void)callerToken;
++    return false;
++}
++#endif
+ 
+ bool AbilityManagerService::CheckUIExtensionCallerIsUIAbility(const AbilityRequest &abilityRequest)
+ {
+@@ -13851,11 +13859,13 @@ int AbilityManagerService::CreateCloneSelectorDialog(AbilityRequest &request, in
+     return AbilityErrorUtil::ConvertToOriginErrorCode(ret);
+ }
+ #endif // SUPPORT_SCREEN
++#ifdef SUPPORT_SCREEN
+ void AbilityManagerService::RemoveSelectorIdentity(int32_t tokenId)
+ {
+     CHECK_POINTER(implicitStartProcessor_);
+     implicitStartProcessor_->RemoveIdentity(tokenId);
+ }
++#endif
+ 
+ void AbilityManagerService::RemoveLauncherDeathRecipient(int32_t userId)
+ {
+@@ -14535,6 +14545,7 @@ bool AbilityManagerService::CheckProcessIsBackground(int32_t pid, AbilityState c
+ 
+ void AbilityManagerService::InitWindowVisibilityChangedListener()
+ {
++#ifdef SUPPORT_SCREEN
+     if (windowVisibilityChangedListener_ != nullptr) {
+         TAG_LOGW(AAFwkTag::ABILITYMGR, "visibility already initiate");
+         return;
+@@ -14548,19 +14559,23 @@ void AbilityManagerService::InitWindowVisibilityChangedListener()
+     }
+ 
+     Rosen::WindowManager::GetInstance().RegisterVisibilityChangedListener(windowVisibilityChangedListener_);
++#endif
+ }
+ 
+ void AbilityManagerService::FreeWindowVisibilityChangedListener()
+ {
+     TAG_LOGD(AAFwkTag::ABILITYMGR, "called");
++#ifdef SUPPORT_SCREEN
+     if (windowVisibilityChangedListener_ == nullptr) {
+         TAG_LOGW(AAFwkTag::ABILITYMGR, "visibility listener already free");
+         return;
+     }
+     Rosen::WindowManager::GetInstance().UnregisterVisibilityChangedListener(windowVisibilityChangedListener_);
+     windowVisibilityChangedListener_ = nullptr;
++#endif
+ }
+ 
++#ifdef SUPPORT_SCREEN
+ void AbilityManagerService::HandleWindowVisibilityChanged(
+     const std::vector<sptr<OHOS::Rosen::WindowVisibilityInfo>> &windowVisibilityInfos)
+ {
+@@ -14590,6 +14605,7 @@ void AbilityManagerService::HandleWindowVisibilityChanged(
+         }
+     }
+ }
++#endif
+ 
+ bool AbilityManagerService::ShouldPreventStartAbility(const AbilityRequest &abilityRequest)
+ {
+@@ -15534,6 +15550,7 @@ void AbilityManagerService::SetAbilityRequestSessionInfo(AbilityRequest &ability
+         TAG_LOGI(AAFwkTag::ABILITYMGR, "UIAbility Caller");
+         abilityRequest.want.SetParam(WANT_PARAMS_HOST_WINDOW_ID_KEY, callerSessionInfo->persistentId);
+     } else if (AAFwk::UIExtensionWrapper::IsUIExtension(callerAbilityRecord->GetAbilityInfo().extensionAbilityType)) {
++#ifdef SUPPORT_GRAPHICS
+         int32_t mainWindowId = -1;
+         auto sceneSessionManager = Rosen::SessionManagerLite::GetInstance().
+             GetSceneSessionManagerLiteProxy();
+@@ -15542,6 +15559,9 @@ void AbilityManagerService::SetAbilityRequestSessionInfo(AbilityRequest &ability
+         TAG_LOGI(AAFwkTag::ABILITYMGR, "callerSessionInfo->hostWindowId = %{public}d, mainWindowId = %{public}d, err = %{public}d",
+             callerSessionInfo->hostWindowId, mainWindowId, err);
+         abilityRequest.want.SetParam(WANT_PARAMS_HOST_WINDOW_ID_KEY, mainWindowId);
++#else
++        abilityRequest.want.SetParam(WANT_PARAMS_HOST_WINDOW_ID_KEY, 0);
++#endif
+     } else {
+         abilityRequest.want.SetParam(WANT_PARAMS_HOST_WINDOW_ID_KEY, 0);
+     }
+diff --git a/foundation/ability/ability_runtime/services/abilitymgr/src/ability_record.cpp b/foundation/ability/ability_runtime/services/abilitymgr/src/ability_record.cpp
+index f76236d53b..a8a3bfde65 100644
+--- a/foundation/ability/ability_runtime/services/abilitymgr/src/ability_record.cpp
++++ b/foundation/ability/ability_runtime/services/abilitymgr/src/ability_record.cpp
+@@ -487,7 +487,9 @@ void AbilityRecord::ProcessForegroundAbility(uint32_t tokenId, const ForegroundO
+     } else {
+         SendAppStartupTypeEvent(AppExecFwk::AppStartType::HOT);
+     }
++#ifdef SUPPORT_SCREEN
+     SetAbilityStateInner(AbilityState::FOREGROUNDING);
++#endif
+     DelayedSingleton<AppScheduler>::GetInstance()->MoveToForeground(token_);
+ }
+ 
+@@ -1007,6 +1009,11 @@ void AbilityRecord::SetAbilityState(AbilityState state)
+             GetUid(), 0, GetAbilityRecordId());
+     }
+ }
++#else
++void AbilityRecord::SetAbilityState(AbilityState state)
++{
++    currentState_.store(state);
++}
+ #endif // SUPPORT_SCREEN
+ void AbilityRecord::SetScheduler(const sptr<IAbilityScheduler> &scheduler)
+ {
+diff --git a/foundation/ability/ability_runtime/services/abilitymgr/src/dialog_session/dialog_session_manager.cpp b/foundation/ability/ability_runtime/services/abilitymgr/src/dialog_session/dialog_session_manager.cpp
+index 41910d65da..3785c4fb74 100644
+--- a/foundation/ability/ability_runtime/services/abilitymgr/src/dialog_session/dialog_session_manager.cpp
++++ b/foundation/ability/ability_runtime/services/abilitymgr/src/dialog_session/dialog_session_manager.cpp
+@@ -316,7 +316,9 @@ int DialogSessionManager::SendDialogResult(const Want &want, const std::string &
+         dialogCallerInfo->callerAccessTokenId);
+     if (ret == ERR_OK) {
+         ClearDialogContext(dialogSessionId);
++#ifdef SUPPORT_SCREEN
+         abilityMgr->RemoveSelectorIdentity(dialogCallerInfo->targetWant.GetIntParam(Want::PARAM_RESV_CALLER_TOKEN, 0));
++#endif
+     }
+     return ret;
+ }
+@@ -520,7 +522,12 @@ int DialogSessionManager::HandleErmsResult(AbilityRequest &abilityRequest, int32
+         return INNER_ERR;
+     }
+     (const_cast<Want &>(replaceWant)).RemoveParam("ecological_experience_original_target");
++#ifdef SUPPORT_SCREEN
+     return abilityMgr->CreateCloneSelectorDialog(abilityRequest, userId, replaceWant.ToString());
++#else
++    (void)abilityMgr;
++    return INNER_ERR;
++#endif
+ }
+ 
+ int32_t DialogSessionManager::HandleErmsResultBySCB(AbilityRequest &abilityRequest, const Want &replaceWant)
+diff --git a/foundation/ability/ability_runtime/services/abilitymgr/src/mission/mission_list_manager.cpp b/foundation/ability/ability_runtime/services/abilitymgr/src/mission/mission_list_manager.cpp
+index 3b4421df3d..f62e985e5f 100644
+--- a/foundation/ability/ability_runtime/services/abilitymgr/src/mission/mission_list_manager.cpp
++++ b/foundation/ability/ability_runtime/services/abilitymgr/src/mission/mission_list_manager.cpp
+@@ -2185,9 +2185,12 @@ void MissionListManager::MoveToBackgroundTask(const std::shared_ptr<AbilityRecor
+     }
+     TAG_LOGI(AAFwkTag::ABILITYMGR, "ability:%{public}s", abilityRecord->GetAbilityInfo().name.c_str());
+     abilityRecord->SetIsNewWant(false);
++    bool isAnimationClose = false;
++#ifdef SUPPORT_SCREEN
++    isAnimationClose = isClose && AbilityManagerService::GetPubInstance()->GetAnimationFlag();
++#endif
+     if (abilityRecord->lifeCycleStateInfo_.sceneFlag != SCENE_FLAG_KEYGUARD &&
+-        !abilityRecord->IsClearMissionFlag() &&
+-        !(isClose && AbilityManagerService::GetPubInstance()->GetAnimationFlag())) {
++        !abilityRecord->IsClearMissionFlag() && !isAnimationClose) {
+         UpdateMissionSnapshot(abilityRecord);
+     }
+ 
+diff --git a/foundation/ability/ability_runtime/services/abilitymgr/src/scene_board/ui_ability_lifecycle_manager.cpp b/foundation/ability/ability_runtime/services/abilitymgr/src/scene_board/ui_ability_lifecycle_manager.cpp
+index afb36a3515..071d02b283 100644
+--- a/foundation/ability/ability_runtime/services/abilitymgr/src/scene_board/ui_ability_lifecycle_manager.cpp
++++ b/foundation/ability/ability_runtime/services/abilitymgr/src/scene_board/ui_ability_lifecycle_manager.cpp
+@@ -160,7 +160,9 @@ void UIAbilityLifecycleManager::RecordPidKilling(pid_t pid, const std::string &r
+     std::lock_guard<ffrt::mutex> guard(sessionLock_);
+     for (const auto& [first, second] : sessionAbilityMap_) {
+         if (second && pid == second->GetPid()) {
++#ifdef SUPPORT_SCREEN
+             second->SetKillReason(reason);
++#endif
+             second->SetIsKillPrecedeStart(isKillPrecedeStart);
+         }
+     }
+@@ -1183,7 +1185,9 @@ void UIAbilityLifecycleManager::CompleteFirstFrameDrawing(const sptr<IRemoteObje
+         TAG_LOGD(AAFwkTag::ABILITYMGR, "First frame drawing has completed.");
+         return;
+     }
++#ifdef SUPPORT_SCREEN
+     abilityRecord->ReportAtomicServiceDrawnCompleteEvent();
++#endif
+     abilityRecord->SetCompleteFirstFrameDrawing(true);
+     AbilityStartWithWaitObserverManager::GetInstance().NotifyAATerminateWait(abilityRecord);
+     AppExecFwk::AbilityFirstFrameStateObserverManager::GetInstance().
+@@ -2464,10 +2468,12 @@ void UIAbilityLifecycleManager::OnAbilityDied(UIAbilityRecordPtr abilityRecord)
+             "kill process for permission update", needClearCallerLink);
+     } else if (abilityRecord->IsKillPrecedeStart()) {
+         TAG_LOGI(AAFwkTag::ABILITYMGR, "Killing processes before application startup");
++#ifdef SUPPORT_SCREEN
+         auto errCode = abilityRecord->GetKillReason() == GlobalConstant::LOW_MEMORY_KILL ?
+             static_cast<int32_t>(ErrorLifecycleState::ABILITY_STATE_LOW_MEMORY_KILL) :
+             static_cast<int32_t>(ErrorLifecycleState::ABILITY_STATE_SKIP_KILL_IN_STARTUP);
+         NotifySCBToHandleException(abilityRecord, errCode, abilityRecord->GetKillReason());
++#endif
+     } else if (!abilityRecord->GetRestartAppFlag()) {
+         NotifySCBToHandleException(abilityRecord, static_cast<int32_t>(ErrorLifecycleState::ABILITY_STATE_DIED),
+             "onAbilityDied");
+@@ -3943,7 +3949,9 @@ void UIAbilityLifecycleManager::CompleteFirstFrameDrawing(int32_t sessionId) con
+         TAG_LOGW(AAFwkTag::ABILITYMGR, "completeFirstFrameDrawing, get UIAbilityRecord by sessionId failed");
+         return;
+     }
++#ifdef SUPPORT_SCREEN
+     abilityRecord->ReportAtomicServiceDrawnCompleteEvent();
++#endif
+ #ifdef SUPPORT_SCREEN
+     abilityRecord->SetCompleteFirstFrameDrawing(true);
+     AppExecFwk::AbilityFirstFrameStateObserverManager::GetInstance().
+diff --git a/foundation/ability/ability_runtime/services/abilitymgr/src/window_visibility_changed_listener.cpp b/foundation/ability/ability_runtime/services/abilitymgr/src/window_visibility_changed_listener.cpp
+index 7809668761..874e041880 100644
+--- a/foundation/ability/ability_runtime/services/abilitymgr/src/window_visibility_changed_listener.cpp
++++ b/foundation/ability/ability_runtime/services/abilitymgr/src/window_visibility_changed_listener.cpp
+@@ -46,7 +46,9 @@ void WindowVisibilityChangedListener::OnWindowVisibilityChanged(
+             TAG_LOGE(AAFwkTag::ABILITYMGR, "get fail");
+             return;
+         }
++#ifdef SUPPORT_SCREEN
+         owner->HandleWindowVisibilityChanged(windowVisibilityInfos);
++#endif
+     };
+     taskHandler_->SubmitTask(task);
+ }
+diff --git a/foundation/ability/ability_runtime/services/common/include/display_util.h b/foundation/ability/ability_runtime/services/common/include/display_util.h
+index 71c5c4fab3..3229aee8fb 100644
+--- a/foundation/ability/ability_runtime/services/common/include/display_util.h
++++ b/foundation/ability/ability_runtime/services/common/include/display_util.h
+@@ -49,6 +49,16 @@ static inline uint64_t ObtainDefaultDisplayId()
+     }
+     return Rosen::DisplayManager::GetInstance().GetDefaultDisplayId();
+ }
++#else
++static inline int32_t GetDefaultDisplayId()
++{
++    return 0;
++}
++
++static inline uint64_t ObtainDefaultDisplayId()
++{
++    return 0;
++}
+ #endif
+ };
+ }  // namespace AAFwk
+diff --git a/foundation/ability/ability_runtime/services/dialog_ui/ams_system_dialog/BUILD.gn b/foundation/ability/ability_runtime/services/dialog_ui/ams_system_dialog/BUILD.gn
+index 1596c74335..1c43ab99a6 100644
+--- a/foundation/ability/ability_runtime/services/dialog_ui/ams_system_dialog/BUILD.gn
++++ b/foundation/ability/ability_runtime/services/dialog_ui/ams_system_dialog/BUILD.gn
+@@ -63,6 +63,8 @@ ohos_resources("intent_debug_app_products_resources") {
+ }
+ 
+ group("dialog_hap") {
+-  deps = [ ":ams_system_dialog_hap"
+-  ]
++  deps = []
++  if (support_jsapi && (!defined(product_name) || product_name != "qemu-arm64-linux-full")) {
++    deps += [ ":ams_system_dialog_hap" ]
++  }
+ }

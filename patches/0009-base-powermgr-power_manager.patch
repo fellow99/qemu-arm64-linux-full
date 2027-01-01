@@ -1,0 +1,16 @@
+diff --git a/base/powermgr/power_manager/power_dialog/BUILD.gn b/base/powermgr/power_manager/power_dialog/BUILD.gn
+index 8e12f190..c88b5283 100644
+--- a/base/powermgr/power_manager/power_dialog/BUILD.gn
++++ b/base/powermgr/power_manager/power_dialog/BUILD.gn
+@@ -14,7 +14,10 @@
+ import("//build/ohos.gni")
+ 
+ group("dialog_hap") {
+-  deps = [ ":power_dialog_hap" ]
++  deps = []
++  if (!defined(product_name) || product_name != "qemu-arm64-linux-full") {
++    deps += [ ":power_dialog_hap" ]
++  }
+ }
+ 
+ declare_args() {

@@ -1,0 +1,12 @@
+diff --git a/foundation/distributeddatamgr/data_share/frameworks/js/napi/dataShare/src/napi_datashare_helper.cpp b/foundation/distributeddatamgr/data_share/frameworks/js/napi/dataShare/src/napi_datashare_helper.cpp
+index 59e94657..187807fe 100644
+--- a/foundation/distributeddatamgr/data_share/frameworks/js/napi/dataShare/src/napi_datashare_helper.cpp
++++ b/foundation/distributeddatamgr/data_share/frameworks/js/napi/dataShare/src/napi_datashare_helper.cpp
+@@ -16,6 +16,7 @@
+ #define LOG_TAG "napi_datashare_helper"
+ 
+ #include "napi_datashare_helper.h"
++#include "ipc_skeleton.h"
+ 
+ #include "data_proxy_observer_stub.h"
+ #include "datashare_helper.h"

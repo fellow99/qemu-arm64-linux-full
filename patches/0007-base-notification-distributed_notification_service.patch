@@ -1,0 +1,202 @@
+diff --git a/base/notification/distributed_notification_service/services/ans/BUILD.gn b/base/notification/distributed_notification_service/services/ans/BUILD.gn
+index d183d4584..08b7a23c9 100644
+--- a/base/notification/distributed_notification_service/services/ans/BUILD.gn
++++ b/base/notification/distributed_notification_service/services/ans/BUILD.gn
+@@ -472,7 +472,6 @@ ohos_shared_library("libans_dynamic") {
+ 
+   sources = [
+     "src/dynamic_dependency/ans_dynamic_dependency_interface.cpp",
+-    "src/dynamic_dependency/system_sound_dynamic_wrapper.cpp",
+   ]
+ 
+   include_dirs = [ "include/dynamic_dependency" ]
+@@ -481,11 +480,17 @@ ohos_shared_library("libans_dynamic") {
+ 
+   external_deps = [
+     "ability_runtime:abilitykit_native",
+-    "audio_framework:audio_client",
+-    "player_framework:media_client",
+-    "player_framework:system_sound_client",
+     "hilog:libhilog",
+   ]
++  if (player_framework) {
++    defines = [ "PLAYER_FRAMEWORK_ENABLE" ]
++    sources += [ "src/dynamic_dependency/system_sound_dynamic_wrapper.cpp" ]
++    external_deps += [
++      "audio_framework:audio_client",
++      "player_framework:media_client",
++      "player_framework:system_sound_client",
++    ]
++  }
+ 
+   subsystem_name = "${subsystem_name}"
+   part_name = "${component_name}"
+diff --git a/base/notification/distributed_notification_service/services/ans/include/dynamic_dependency/system_sound_dynamic_wrapper.h b/base/notification/distributed_notification_service/services/ans/include/dynamic_dependency/system_sound_dynamic_wrapper.h
+index 4dba2b9d4..20e2a5cc8 100644
+--- a/base/notification/distributed_notification_service/services/ans/include/dynamic_dependency/system_sound_dynamic_wrapper.h
++++ b/base/notification/distributed_notification_service/services/ans/include/dynamic_dependency/system_sound_dynamic_wrapper.h
+@@ -20,10 +20,13 @@
+ #include <vector>
+ #include <string>
+ 
++#ifdef PLAYER_FRAMEWORK_ENABLE
+ #include "system_sound_manager.h"
++#endif
+ 
+ namespace OHOS {
+ namespace Notification {
++#ifdef PLAYER_FRAMEWORK_ENABLE
+ class SystemSoundDynamicWrapper final {
+ public:
+     SystemSoundDynamicWrapper();
+@@ -34,6 +37,27 @@ public:
+ private:
+     std::shared_ptr<Media::SystemSoundManager> systemSoundClient_ = nullptr;
+ };
++#else
++class SystemSoundDynamicWrapper final {
++public:
++    ~SystemSoundDynamicWrapper() = default;
++    static SystemSoundDynamicWrapper& GetInstance()
++    {
++        static SystemSoundDynamicWrapper instance;
++        return instance;
++    }
++    bool RemoveCustomizedTone(const std::string uri)
++    {
++        (void)uri;
++        return true;
++    }
++    bool RemoveCustomizedToneList(const std::vector<std::string> uris)
++    {
++        (void)uris;
++        return true;
++    }
++};
++#endif
+ }  // namespace Notification
+ }  // namespace OHOS
+ #endif  // BASE_NOTIFICATION_DISTRIBUTED_NOTIFICATION_SERVICE_SERVICES_ANS_INCLUDE_SYSTEM_SOUND_HELPER_H
+diff --git a/base/notification/distributed_notification_service/services/ans/src/common/system_sound_helper.cpp b/base/notification/distributed_notification_service/services/ans/src/common/system_sound_helper.cpp
+index 927f8c6a4..e09f5067e 100644
+--- a/base/notification/distributed_notification_service/services/ans/src/common/system_sound_helper.cpp
++++ b/base/notification/distributed_notification_service/services/ans/src/common/system_sound_helper.cpp
+@@ -48,10 +48,7 @@ std::shared_ptr<SystemSoundHelper> SystemSoundHelper::GetInstance()
+ 
+ void SystemSoundHelper::RemoveCustomizedTone(const std::string uri)
+ {
+-#ifndef PLAYER_FRAMEWORK_ENABLE
+-    ANS_LOGW("remove ringtone uri.");
+-    return;
+-#endif
++#ifdef PLAYER_FRAMEWORK_ENABLE
+     if (uri.empty()) {
+         return;
+     }
+@@ -75,14 +72,14 @@ void SystemSoundHelper::RemoveCustomizedTone(const std::string uri)
+         }
+     };
+     ffrt::submit(retryTask, ffrt::task_attr().delay(TASK_DELAY));
++#else
++    ANS_LOGW("remove ringtone uri.");
++#endif
+ }
+ 
+ void SystemSoundHelper::RemoveCustomizedTone(sptr<NotificationRingtoneInfo> ringtoneInfo)
+ {
+-#ifndef PLAYER_FRAMEWORK_ENABLE
+-    ANS_LOGW("remove ringtone info.");
+-    return;
+-#endif
++#ifdef PLAYER_FRAMEWORK_ENABLE
+     if (ringtoneInfo == nullptr || (
+         ringtoneInfo->GetRingtoneType() != NotificationConstant::RingtoneType::RINGTONE_TYPE_LOCAL &&
+         ringtoneInfo->GetRingtoneType() != NotificationConstant::RingtoneType::RINGTONE_TYPE_ONLINE)) {
+@@ -90,14 +87,14 @@ void SystemSoundHelper::RemoveCustomizedTone(sptr<NotificationRingtoneInfo> ring
+     }
+ 
+     RemoveCustomizedTone(ringtoneInfo->GetRingtoneUri());
++#else
++    ANS_LOGW("remove ringtone info.");
++#endif
+ }
+ 
+ void SystemSoundHelper::RemoveCustomizedTones(std::vector<NotificationRingtoneInfo> ringtoneInfos)
+ {
+-#ifndef PLAYER_FRAMEWORK_ENABLE
+-    ANS_LOGW("remove ringtone info: %{public}zu.", ringtoneInfos.size());
+-    return;
+-#endif
++#ifdef PLAYER_FRAMEWORK_ENABLE
+     if (ringtoneInfos.empty()) {
+         return;
+     }
+@@ -132,6 +129,9 @@ void SystemSoundHelper::RemoveCustomizedTones(std::vector<NotificationRingtoneIn
+         }
+     };
+     ffrt::submit(retryTask, ffrt::task_attr().delay(TASK_DELAY));
++#else
++    ANS_LOGW("remove ringtone info: %{public}zu.", ringtoneInfos.size());
++#endif
+ }
+ }  // namespace Notification
+ }  // namespace OHOS
+diff --git a/base/notification/distributed_notification_service/services/reminder/src/reminder_data_manager_inner.cpp b/base/notification/distributed_notification_service/services/reminder/src/reminder_data_manager_inner.cpp
+index fdd5250bd..494d2cef3 100644
+--- a/base/notification/distributed_notification_service/services/reminder/src/reminder_data_manager_inner.cpp
++++ b/base/notification/distributed_notification_service/services/reminder/src/reminder_data_manager_inner.cpp
+@@ -144,6 +144,7 @@ void ReminderDataManager::OnAbilityMgrServiceStart()
+ bool ReminderDataManager::GetCustomRingFileDesc(const sptr<ReminderRequest>& reminder,
+     Global::Resource::ResourceManager::RawFileDescriptor& desc)
+ {
++#ifdef PLAYER_FRAMEWORK_ENABLE
+     // obtains the resource manager
+     std::lock_guard<std::mutex> locker(resourceMutex_);
+     soundResource_ = GetResourceMgr(reminder->GetBundleName(), reminder->GetUid());
+@@ -157,10 +158,16 @@ bool ReminderDataManager::GetCustomRingFileDesc(const sptr<ReminderRequest>& rem
+         return false;
+     }
+     return true;
++#else
++    (void)reminder;
++    (void)desc;
++    return false;
++#endif
+ }
+ 
+ void ReminderDataManager::CloseCustomRingFileDesc(const int32_t reminderId, const std::string& customRingUri)
+ {
++#ifdef PLAYER_FRAMEWORK_ENABLE
+     std::lock_guard<std::mutex> locker(resourceMutex_);
+     if (soundResource_ == nullptr) {
+         ANSR_LOGE("null soundResource");
+@@ -172,6 +179,10 @@ void ReminderDataManager::CloseCustomRingFileDesc(const int32_t reminderId, cons
+     }
+     ANSR_LOGI("reminderId:[%{public}d]", reminderId);
+     soundResource_ = nullptr;
++#else
++    (void)reminderId;
++    (void)customRingUri;
++#endif
+ }
+ 
+ void ReminderDataManager::ReportSysEvent(const sptr<ReminderRequest>& reminder)
+@@ -567,6 +578,7 @@ bool ReminderDataManager::CheckSoundConfig(const sptr<ReminderRequest> reminder)
+ 
+ int32_t ReminderDataManager::ConvertRingChannel(ReminderRequest::RingChannel channel)
+ {
++#ifdef PLAYER_FRAMEWORK_ENABLE
+     switch (channel) {
+         case ReminderRequest::RingChannel::ALARM:
+             return static_cast<int32_t>(AudioStandard::StreamUsage::STREAM_USAGE_ALARM);
+@@ -577,6 +589,10 @@ int32_t ReminderDataManager::ConvertRingChannel(ReminderRequest::RingChannel cha
+         default:
+             return static_cast<int32_t>(AudioStandard::StreamUsage::STREAM_USAGE_ALARM);
+     }
++#else
++    (void)channel;
++    return 0;
++#endif
+ }
+ 
+ void ReminderDataManager::HandleExtensionReminder(std::vector<sptr<ReminderRequest>>& extensionReminders,

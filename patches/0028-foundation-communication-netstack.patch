@@ -1,0 +1,309 @@
+diff --git a/foundation/communication/netstack/frameworks/cj/http/src/net_http_client_exec.cpp b/foundation/communication/netstack/frameworks/cj/http/src/net_http_client_exec.cpp
+index 1d82f724..16f82142 100644
+--- a/foundation/communication/netstack/frameworks/cj/http/src/net_http_client_exec.cpp
++++ b/foundation/communication/netstack/frameworks/cj/http/src/net_http_client_exec.cpp
+@@ -39,7 +39,7 @@
+ #ifdef HTTP_PROXY_ENABLE
+ #include "parameter.h"
+ #endif
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "http_proxy.h"
+ #include "net_conn_client.h"
+ #include "network_security_config.h"
+@@ -73,9 +73,11 @@ static constexpr const char *TLS12_SECURITY_CIPHER_SUITE = R"(DEFAULT:!eNULL:!EX
+ static constexpr int NETSTACK_NAPI_INTERNAL_ERROR = 2300002;
+ 
+ #ifdef HTTP_MULTIPATH_CERT_ENABLE
++#if HAS_NETMANAGER_BASE
+ static constexpr const int32_t UID_TRANSFORM_DIVISOR = 200000;
+ static constexpr const char *BASE_PATH = "/data/certificates/user_cacerts/";
+ static constexpr const char *USER_CERT_ROOT_PATH = "/data/certificates/user_cacerts/0/";
++#endif
+ static constexpr int32_t SYSPARA_MAX_SIZE = 128;
+ static constexpr const char *DEFAULT_HTTP_PROXY_HOST = "NONE";
+ static constexpr const char *DEFAULT_HTTP_PROXY_PORT = "0";
+@@ -484,7 +486,7 @@ void NetHttpClientExec::GetHttpProxyInfo(RequestContext *context, std::string &h
+     int32_t &port, std::string &exclusions)
+ {
+     if (context->options.GetUsingHttpProxyType() == UsingHttpProxyType::USE_DEFAULT) {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         using namespace NetManagerStandard;
+         HttpProxy httpProxy;
+         NetConnClient::GetInstance().GetDefaultHttpProxy(httpProxy);
+@@ -676,7 +678,7 @@ CURLcode SslCtxFunction(CURL *curl, void *sslCtx, void *parm)
+ bool NetHttpClientExec::SetServerSSLCertOption(CURL *curl, OHOS::NetStack::Http::RequestContext *context)
+ {
+ #ifndef NO_SSL_CERTIFICATION
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     auto hostname = CommonUtils::GetHostnameFromURL(context->options.GetUrl());
+ #if !defined(WINDOWS_PLATFORM) && !defined(MAC_PLATFORM)
+     std::vector<std::string> certs;
+diff --git a/foundation/communication/netstack/frameworks/cj/websocket/src/net_websocket_exec.cpp b/foundation/communication/netstack/frameworks/cj/websocket/src/net_websocket_exec.cpp
+index 61ae5f08..22b9cf11 100644
+--- a/foundation/communication/netstack/frameworks/cj/websocket/src/net_websocket_exec.cpp
++++ b/foundation/communication/netstack/frameworks/cj/websocket/src/net_websocket_exec.cpp
+@@ -29,7 +29,7 @@
+ #include "netstack_common_utils.h"
+ #include "netstack_log.h"
+ 
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "http_proxy.h"
+ #include "net_conn_client.h"
+ #include "network_security_config.h"
+@@ -817,7 +817,7 @@ bool NetWebSocketExec::FillCaPath(WebSocketConnectContext *context, lws_context_
+         NETSTACK_LOGD("load customize CA: %{public}s", info.client_ssl_ca_filepath);
+     } else {
+         info.client_ssl_ca_dirs[0] = WEBSOCKET_SYSTEM_PREPARE_CA_PATH;
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         if (NetManagerStandard::NetworkSecurityConfig::GetInstance().TrustUserCa()) {
+             context->userCertPath_ = BASE_PATH + std::to_string(getuid() / UID_TRANSFORM_DIVISOR);
+             info.client_ssl_ca_dirs[1] = context->userCertPath_.c_str();
+@@ -844,7 +844,7 @@ void NetWebSocketExec::GetWebsocketProxyInfo(WebSocketConnectContext *context, s
+                                              uint32_t &port, std::string &exclusions)
+ {
+     if (context->GetUsingWebsocketProxyType() == WebsocketProxyType::USE_SYSTEM) {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         using namespace NetManagerStandard;
+         HttpProxy websocketProxy;
+         NetConnClient::GetInstance().GetDefaultHttpProxy(websocketProxy);
+diff --git a/foundation/communication/netstack/frameworks/js/napi/http/http_exec/include/http_exec.h b/foundation/communication/netstack/frameworks/js/napi/http/http_exec/include/http_exec.h
+index 7707d920..a9d55bcf 100644
+--- a/foundation/communication/netstack/frameworks/js/napi/http/http_exec/include/http_exec.h
++++ b/foundation/communication/netstack/frameworks/js/napi/http/http_exec/include/http_exec.h
+@@ -32,7 +32,7 @@
+ #include "curl/curl.h"
+ #include "napi/native_api.h"
+ #include "request_context.h"
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "net_conn_client.h"
+ #endif
+ 
+@@ -84,7 +84,7 @@ static int64_t g_limitSdkReport = 0;
+ constexpr long HTTP_STATUS_REDIRECT_START = 300;
+ constexpr long HTTP_STATUS_CLIENT_ERROR_START = 400;
+ 
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ static constexpr uint32_t MIN_NON_SYSTEM_NETID = 100;
+ static constexpr uint32_t DUAL_NETWORK_BOOT_COUNT = 2;
+ static constexpr uint32_t SINGLE_CELLULAR_NETWORK_COUNT = 1;
+@@ -188,7 +188,7 @@ private:
+ 
+     static bool SetCertPinnerOption(CURL *curl, RequestContext *context);
+ 
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     static bool SetInterface(CURL *curl, RequestContext *context);
+     static bool GetInterfaceName(CURL *curl, RequestContext *context, std::string &interfaceName, int32_t &netId);
+     static bool GetPrimaryCellularInterface(CURL *curl, RequestContext *context,
+diff --git a/foundation/communication/netstack/frameworks/js/napi/http/http_exec/src/http_exec.cpp b/foundation/communication/netstack/frameworks/js/napi/http/http_exec/src/http_exec.cpp
+index c002742a..63180087 100755
+--- a/foundation/communication/netstack/frameworks/js/napi/http/http_exec/src/http_exec.cpp
++++ b/foundation/communication/netstack/frameworks/js/napi/http/http_exec/src/http_exec.cpp
+@@ -42,7 +42,7 @@
+ #ifdef HTTP_PROXY_ENABLE
+ #include "parameter.h"
+ #endif
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "http_proxy.h"
+ #include "net_conn_client.h"
+ #include "network_security_config.h"
+@@ -1004,7 +1004,7 @@ void HttpExec::GetHttpProxyInfo(RequestContext *context, std::string &host, int3
+     NapiUtils::SecureData &username, NapiUtils::SecureData &password)
+ {
+     if (context->options.GetUsingHttpProxyType() == UsingHttpProxyType::USE_DEFAULT) {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         NetManagerStandard::HttpProxy httpProxy;
+         NetManagerStandard::NetConnClient::GetInstance().GetDefaultHttpProxy(httpProxy);
+         host = httpProxy.GetHost();
+@@ -1399,7 +1399,7 @@ CURLcode HttpExec::VerifyRootCaSslCtxFunction(CURL *curl, void *sslCtx, void *co
+ bool HttpExec::SetServerSSLCertOption(CURL *curl, OHOS::NetStack::Http::RequestContext *context)
+ {
+ #ifndef NO_SSL_CERTIFICATION
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     auto hostname = CommonUtils::GetHostnameFromURL(context->options.GetUrl());
+ #if !defined(WINDOWS_PLATFORM) && !defined(MAC_PLATFORM)
+     std::vector<std::string> certs;
+@@ -1533,7 +1533,7 @@ bool HttpExec::SetDnsResolvOption(CURL *curl, RequestContext *context)
+         NETSTACK_LOGE("get host and port failed");
+         return true;
+     }
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     struct addrinfo *res = nullptr;
+     int ret = getaddrinfo_hook(host.c_str(), nullptr, nullptr, &res);
+     if (ret < 0) {
+@@ -1610,7 +1610,7 @@ bool HttpExec::SetOption(CURL *curl, RequestContext *context, struct curl_slist
+     }
+ 
+     NETSTACK_CURL_EASY_SET_OPTION(curl, CURLOPT_URL, context->options.GetUrl().c_str(), context);
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     bool ipv6Enable = NetSysIsIpv6Enable(0);
+     bool ipv4Enable = NetSysIsIpv4Enable(0);
+     if (!ipv6Enable) {
+@@ -1651,7 +1651,7 @@ bool HttpExec::SetOption(CURL *curl, RequestContext *context, struct curl_slist
+         NETSTACK_CURL_EASY_SET_OPTION(curl, CURLOPT_SNI_HOSTNAME, context->options.GetSniHostName().c_str(), context);
+     }
+ 
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     if (context->options.GetPathPreference() == PathPreference::primaryCellular ||
+         context->options.GetPathPreference() == PathPreference::secondaryCellular) {
+         SetInterface(curl, context);
+@@ -2128,7 +2128,7 @@ void HttpExec::SetFormDataOption(MultiFormData &multiFormData, curl_mimepart *pa
+ 
+ bool HttpExec::SetDnsCacheOption(CURL *curl, RequestContext *context)
+ {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     NETSTACK_CURL_EASY_SET_OPTION(curl, CURLOPT_DNS_CACHE_TIMEOUT, 0, context);
+ #endif
+     return true;
+@@ -2206,7 +2206,7 @@ bool HttpExec::SetSslTypeAndClientEncCert(CURL *curl, RequestContext *context)
+     return true;
+ }
+ 
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ bool HttpExec::SetInterface(CURL *curl, RequestContext *context)
+ {
+     if (curl == nullptr || context == nullptr) {
+diff --git a/foundation/communication/netstack/frameworks/js/napi/websocket/websocket_exec/src/websocket_exec.cpp b/foundation/communication/netstack/frameworks/js/napi/websocket/websocket_exec/src/websocket_exec.cpp
+index 0f1eb00b..bc9a4a52 100644
+--- a/foundation/communication/netstack/frameworks/js/napi/websocket/websocket_exec/src/websocket_exec.cpp
++++ b/foundation/communication/netstack/frameworks/js/napi/websocket/websocket_exec/src/websocket_exec.cpp
+@@ -27,7 +27,7 @@
+ #include "netstack_log.h"
+ #include "securec.h"
+ #include "websocket_exec_common.h"
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "http_proxy.h"
+ #include "net_conn_client.h"
+ #include "network_security_config.h"
+@@ -634,7 +634,7 @@ bool WebSocketExec::FillCaPath(ConnectContext *context, lws_context_creation_inf
+         NETSTACK_LOGD("load customize CA: %{public}s", info.client_ssl_ca_filepath);
+     } else {
+         info.client_ssl_ca_dirs[0] = WEBSOCKET_SYSTEM_PREPARE_CA_PATH;
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         if (NetManagerStandard::NetworkSecurityConfig::GetInstance().TrustUserCa()) {
+             context->userCertPath_ = BASE_PATH + std::to_string(getuid() / UID_TRANSFORM_DIVISOR);
+             info.client_ssl_ca_dirs[1] = context->userCertPath_.c_str();
+@@ -1013,7 +1013,7 @@ void WebSocketExec::GetWebsocketProxyInfo(ConnectContext *context, std::string &
+                                           std::string &exclusions)
+ {
+     if (context->GetUsingWebsocketProxyType() == WebsocketProxyType::USE_SYSTEM) {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         using namespace NetManagerStandard;
+         HttpProxy websocketProxy;
+         NetConnClient::GetInstance().GetDefaultHttpProxy(websocketProxy);
+diff --git a/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context.cpp b/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context.cpp
+index e9966d99..b0fa9e89 100644
+--- a/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context.cpp
++++ b/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context.cpp
+@@ -25,7 +25,7 @@
+ #include "netstack_common_utils.h"
+ #include "tls_utils.h"
+ #include "socket_error.h"
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "network_security_config.h"
+ #endif
+ 
+@@ -175,7 +175,7 @@ void TLSContext::SetMinAndMaxProtocol(TLSContext *tlsContext)
+ 
+ bool TLSContext::SetDefaultCa(TLSContext *tlsContext, const TLSConfiguration &configuration)
+ {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     auto hostname = CommonUtils::GetHostnameFromURL(configuration.GetNetAddress().GetAddress());
+     // customize trusted CAs.
+     std::vector<std::string> cert_paths;
+diff --git a/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context_server.cpp b/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context_server.cpp
+index 6766bff3..fd93c47b 100644
+--- a/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context_server.cpp
++++ b/foundation/communication/netstack/frameworks/native/tls_socket/src/tls_context_server.cpp
+@@ -23,7 +23,7 @@
+ #include "netstack_log.h"
+ #include "netstack_common_utils.h"
+ #include "tls_utils.h"
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "network_security_config.h"
+ #endif
+ 
+@@ -166,7 +166,7 @@ void TLSContextServer::SetMinAndMaxProtocol(TLSContextServer *tlsContext)
+ 
+ bool TLSContextServer::SetDefaultCa(TLSContextServer *tlsContext, const TLSConfiguration &configuration)
+ {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     auto hostname = CommonUtils::GetHostnameFromURL(configuration.GetNetAddress().GetAddress());
+     // customize trusted CAs.
+     std::vector<std::string> cert_paths;
+diff --git a/foundation/communication/netstack/frameworks/native/websocket_native/src/websocket_client.cpp b/foundation/communication/netstack/frameworks/native/websocket_native/src/websocket_client.cpp
+index 4feb4390..d90b3985 100644
+--- a/foundation/communication/netstack/frameworks/native/websocket_native/src/websocket_client.cpp
++++ b/foundation/communication/netstack/frameworks/native/websocket_native/src/websocket_client.cpp
+@@ -22,7 +22,7 @@
+ #include "websocket_client_innerapi.h"
+ #include "netstack_common_utils.h"
+ 
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ #include "http_proxy.h"
+ #include "net_conn_client.h"
+ #endif
+@@ -60,7 +60,7 @@ static constexpr const char *CLOSE_REASON_FORM_SERVER = "websocket close from se
+ static constexpr const int FUNCTION_PARAM_TWO = 2;
+ static constexpr const char *WEBSOCKET_CLIENT_THREAD_RUN = "OS_NET_WSCli";
+ static constexpr const char *WEBSOCKET_SYSTEM_PREPARE_CA_PATH = "/etc/security/certificates";
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+ static constexpr const int32_t UID_TRANSFORM_DIVISOR = 200000;
+ static constexpr const char *BASE_PATH = "/data/certificates/user_cacerts/";
+ #endif
+@@ -435,7 +435,7 @@ static void GetWebsocketProxyInfo(ClientContext *context, std::string &host, uin
+                                   std::string &exclusions)
+ {
+     if (context->usingWebsocketProxyType == WebsocketProxyType::USE_SYSTEM) {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         using namespace NetManagerStandard;
+         HttpProxy websocketProxy;
+         NetConnClient::GetInstance().GetDefaultHttpProxy(websocketProxy);
+@@ -508,7 +508,7 @@ static bool FillCaPath(ClientContext *context, lws_context_creation_info &info)
+         NETSTACK_LOGD("load customize CA: %{public}s", info.client_ssl_ca_filepath);
+     } else {
+         info.client_ssl_ca_dirs[0] = WEBSOCKET_SYSTEM_PREPARE_CA_PATH;
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+         if (NetManagerStandard::NetConnClient::GetInstance().TrustUserCa()) {
+             context->SetUserCertPath(BASE_PATH + std::to_string(getuid() / UID_TRANSFORM_DIVISOR));
+             info.client_ssl_ca_dirs[1] = context->GetUserCertPath().c_str();
+diff --git a/foundation/communication/netstack/utils/common_utils/src/netstack_common_utils.cpp b/foundation/communication/netstack/utils/common_utils/src/netstack_common_utils.cpp
+index c77883b8..a6fcdf18 100644
+--- a/foundation/communication/netstack/utils/common_utils/src/netstack_common_utils.cpp
++++ b/foundation/communication/netstack/utils/common_utils/src/netstack_common_utils.cpp
+@@ -523,7 +523,7 @@ bool GetFileDataFromFilePath(const std::string& filePath, std::string& fileData)
+ 
+ bool Sha256sum(unsigned char *buf, size_t buflen, std::string &digestStr)
+ {
+-#ifdef HAS_NETMANAGER_BASE
++#if HAS_NETMANAGER_BASE
+     EVP_MD_CTX *mdctx = EVP_MD_CTX_create();
+     unsigned int digestLen = 0;
+     unsigned char digest[SHA256_LEN];

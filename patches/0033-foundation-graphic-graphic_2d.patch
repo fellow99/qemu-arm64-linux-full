@@ -1,0 +1,1046 @@
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/drawing_ndk/src/drawing_surface.cpp b/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/drawing_ndk/src/drawing_surface.cpp
+index 34a93a9dec..776d021b05 100755
+--- a/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/drawing_ndk/src/drawing_surface.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/drawing_ndk/src/drawing_surface.cpp
+@@ -37,10 +37,12 @@ static Drawing::Surface* CastToSurface(OH_Drawing_Surface* cSurface)
+     return reinterpret_cast<Drawing::Surface*>(cSurface);
+ }
+ 
++#ifdef RS_ENABLE_GPU
+ static GPUContext* CastToGpuContext(OH_Drawing_GpuContext* cGpuContext)
+ {
+     return reinterpret_cast<GPUContext*>(cGpuContext);
+ }
++#endif
+ 
+ OH_Drawing_Surface* OH_Drawing_SurfaceCreateFromGpuContext(OH_Drawing_GpuContext* cGpuContext,
+     bool budgeted, OH_Drawing_Image_Info cImageInfo)
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/drawing/effect/runtime_shader_builder.cpp b/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/drawing/effect/runtime_shader_builder.cpp
+index 9626e581f2..c1993f76a5 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/drawing/effect/runtime_shader_builder.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/drawing/effect/runtime_shader_builder.cpp
+@@ -41,6 +41,7 @@ std::shared_ptr<Image> RuntimeShaderBuilder::MakeImage(GPUContext* gpuContext,
+ std::shared_ptr<Image> RuntimeShaderBuilder::MakeImage(Canvas& canvas,
+     const Matrix* localMatrix, ImageInfo resultInfo, bool mipmapped)
+ {
++#ifdef RS_ENABLE_GPU
+     float headroom = 1.0f;
+     Surface* surface = canvas.GetSurface();
+     if (surface != nullptr) {
+@@ -48,6 +49,13 @@ std::shared_ptr<Image> RuntimeShaderBuilder::MakeImage(Canvas& canvas,
+     }
+     return impl_->MakeImage(canvas.GetGPUContext().get(), localMatrix, resultInfo,
+         mipmapped, headroom);
++#else
++    (void)canvas;
++    (void)localMatrix;
++    (void)resultInfo;
++    (void)mipmapped;
++    return nullptr;
++#endif
+ }
+ 
+ void RuntimeShaderBuilder::SetChild(const std::string& name, std::shared_ptr<ShaderEffect> shader)
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/create_pixelmap_surface/src/pixel_map_from_surface.cpp b/foundation/graphic/graphic_2d/rosen/modules/create_pixelmap_surface/src/pixel_map_from_surface.cpp
+index e5e9d95937..7e861abd0f 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/create_pixelmap_surface/src/pixel_map_from_surface.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/create_pixelmap_surface/src/pixel_map_from_surface.cpp
+@@ -73,7 +73,7 @@ constexpr Drawing::scalar ROTATE_90 = 90.0f;
+ constexpr Drawing::scalar ROTATE_180 = 180.0f;
+ constexpr Drawing::scalar ROTATE_270 = 270.0f;
+ 
+-#ifdef RS_ENABLE_GPU
++#if defined(RS_ENABLE_GPU) && (defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK))
+ // LCOV_EXCL_START
+ static sptr<SurfaceBuffer> LocalDmaMemAlloc(const uint32_t &width, const uint32_t &height,
+     const std::unique_ptr<Media::PixelMap>& pixelmap)
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/effect/skia_effectChain/src/effect_image_chain.cpp b/foundation/graphic/graphic_2d/rosen/modules/effect/skia_effectChain/src/effect_image_chain.cpp
+index a9284f2c0d..396abee8a8 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/effect/skia_effectChain/src/effect_image_chain.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/effect/skia_effectChain/src/effect_image_chain.cpp
+@@ -698,7 +698,7 @@ std::shared_ptr<Drawing::Surface> EffectImageChain::CreateSurface(bool forceCPU)
+     }
+     return Drawing::Surface::MakeRenderTarget(gpuContext_.get(), false, imageInfo_);
+ #else
+-    EFFECT_LOG_W("EffectImageChain::CreateGPUSurface: GPU rendering is not supported.");
++    EFFECT_COMM_LOG_E("EffectImageChain::CreateGPUSurface: GPU rendering is not supported.");
+     return nullptr;
+ #endif
+ }
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_canvas_drawing_render_node_drawable.h b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_canvas_drawing_render_node_drawable.h
+index b05e93e750..c0a3faa521 100755
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_canvas_drawing_render_node_drawable.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_canvas_drawing_render_node_drawable.h
+@@ -130,18 +130,16 @@ private:
+     std::shared_ptr<Drawing::Image> image_;
+     std::shared_ptr<Drawing::Image> captureImage_;
+     std::shared_ptr<ExtendRecordingCanvas> recordingCanvas_;
+-#if (defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK))
+     bool isGpuSurface_ = true;
++#if (defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK))
+     Drawing::BackendTexture backendTexture_;
+     NativeBufferUtils::VulkanCleanupHelper* vulkanCleanupHelper_ = nullptr;
+ #endif
+     std::shared_ptr<RSPaintFilterCanvas> canvas_;
+     std::atomic<pid_t> threadId_ = RSUniRenderThread::Instance().GetTid();
+ 
+-#if defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK)
+     ThreadInfo curThreadInfo_ = { UNI_RENDER_THREAD_INDEX, std::function<void(std::shared_ptr<Drawing::Surface>)>() };
+     ThreadInfo preThreadInfo_ = { UNI_RENDER_THREAD_INDEX, std::function<void(std::shared_ptr<Drawing::Surface>)>() };
+-#endif
+ 
+     // setted in render thread, used and resetted in main thread
+     std::atomic<bool> needDraw_ = false;
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_render_node_drawable.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_render_node_drawable.cpp
+index b650029d96..d26b5d6b98 100755
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_render_node_drawable.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/drawable/rs_render_node_drawable.cpp
+@@ -716,12 +716,14 @@ void RSRenderNodeDrawable::InitCachedSurface(Drawing::GPUContext* gpuContext, co
+         REAL_ALLOC_CONFIG_SET_STATUS(false);
+     }
+ #endif
++    GetOpincDrawCache().AddOpincCacheMem(
++        static_cast<int64_t>(width) * static_cast<int64_t>(height));
+ #else
+     cachedSurface_ =
+         Drawing::Surface::MakeRasterN32Premul(static_cast<int32_t>(cacheSize.x_), static_cast<int32_t>(cacheSize.y_));
+-#endif
+     GetOpincDrawCache().AddOpincCacheMem(
+-        static_cast<int64_t>(width) * static_cast<int64_t>(height));
++        static_cast<int64_t>(cacheSize.x_) * static_cast<int64_t>(cacheSize.y_));
++#endif
+ }
+ 
+ bool RSRenderNodeDrawable::NeedInitCachedSurface(const Vector2f& newSize)
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/hpae/rs_hpae_buffer.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/hpae/rs_hpae_buffer.cpp
+index 0c732ae32c..0d554d9b3e 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/hpae/rs_hpae_buffer.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/hpae/rs_hpae_buffer.cpp
+@@ -68,6 +68,7 @@ void RSHpaeBuffer::Init(const BufferRequestConfig& config, bool isHebc)
+         return;
+     }
+ 
++#if defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK)
+     if (grContext_ == nullptr) {
+         if (uniRenderEngine->GetRenderContext()) {
+             grContext_ = uniRenderEngine->GetRenderContext()->GetSharedDrGPUContext();
+@@ -76,6 +77,10 @@ void RSHpaeBuffer::Init(const BufferRequestConfig& config, bool isHebc)
+             return;
+         }
+     }
++#else
++    HPAE_LOGE("Exception: GPU disabled");
++    return;
++#endif
+ 
+     if (!surfaceCreated_) {
+         sptr<IBufferConsumerListener> listener = new RSHpaeRenderListener(surfaceHandler_);
+@@ -145,6 +150,7 @@ std::unique_ptr<RSRenderFrame> RSHpaeBuffer::RequestFrame(const BufferRequestCon
+         return nullptr;
+     }
+ 
++#if defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK)
+     if (grContext_ == nullptr) {
+         if (uniRenderEngine->GetRenderContext()) {
+             grContext_ = uniRenderEngine->GetRenderContext()->GetSharedDrGPUContext();
+@@ -153,6 +159,10 @@ std::unique_ptr<RSRenderFrame> RSHpaeBuffer::RequestFrame(const BufferRequestCon
+             return nullptr;
+         }
+     }
++#else
++    HPAE_LOGE("Exception: GPU disabled");
++    return nullptr;
++#endif
+ 
+     if (!surfaceCreated_) {
+         sptr<IBufferConsumerListener> listener = sptr<RSHpaeRenderListener>::MakeSptr(surfaceHandler_);
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/uifirst/rs_sub_thread_cache.h b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/uifirst/rs_sub_thread_cache.h
+index eb15199c4e..d18759b8b2 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/uifirst/rs_sub_thread_cache.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/feature/uifirst/rs_sub_thread_cache.h
+@@ -114,6 +114,8 @@ public:
+     }
+ #if defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK)
+     void UpdateBackendTexture();
++#else
++    void UpdateBackendTexture() {}
+ #endif
+ 
+     void SetLastFrameUsedThreadIndex(pid_t tid)
+@@ -294,8 +296,8 @@ private:
+ #if defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK)
+     Drawing::BackendTexture cacheBackendTexture_;
+     Drawing::BackendTexture cacheCompletedBackendTexture_;
+-    std::atomic<bool> isCacheSurfaceNeedUpdate_ = false;
+ #endif
++    std::atomic<bool> isCacheSurfaceNeedUpdate_ = false;
+ #ifdef RS_ENABLE_VK
+     NativeBufferUtils::VulkanCleanupHelper* cacheCleanupHelper_ = nullptr;
+     NativeBufferUtils::VulkanCleanupHelper* cacheCompletedCleanupHelper_ = nullptr;
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.cpp
+index b1b8383b53..22c4fb4b54 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.cpp
+@@ -693,16 +693,16 @@ void RSMainThread::Init(const std::shared_ptr<AppExecFwk::EventRunner>& runner,
+             renderEngine_->GetRenderContext()->GetDrGPUContext();
+         if (gpuContext == nullptr) {
+             RS_LOGE("Init gpuContext is nullptr!");
+-            return;
+-        }
+-        int32_t maxResources = 0;
+-        size_t maxResourcesSize = 0;
+-        gpuContext->GetResourceCacheLimits(&maxResources, &maxResourcesSize);
+-        if (maxResourcesSize > 0) {
+-            gpuContext->SetResourceCacheLimits(cacheLimitsTimes * maxResources, cacheLimitsTimes *
+-                std::fmin(maxResourcesSize, DEFAULT_SKIA_CACHE_SIZE));
+         } else {
+-            gpuContext->SetResourceCacheLimits(DEFAULT_SKIA_CACHE_COUNT, DEFAULT_SKIA_CACHE_SIZE);
++            int32_t maxResources = 0;
++            size_t maxResourcesSize = 0;
++            gpuContext->GetResourceCacheLimits(&maxResources, &maxResourcesSize);
++            if (maxResourcesSize > 0) {
++                gpuContext->SetResourceCacheLimits(cacheLimitsTimes * maxResources, cacheLimitsTimes *
++                    std::fmin(maxResourcesSize, DEFAULT_SKIA_CACHE_SIZE));
++            } else {
++                gpuContext->SetResourceCacheLimits(DEFAULT_SKIA_CACHE_COUNT, DEFAULT_SKIA_CACHE_SIZE);
++            }
+         }
+     }
+ #endif // RS_ENABLE_GL
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.h b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.h
+index 8e46167661..cb17175310 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/main_thread/rs_main_thread.h
+@@ -603,11 +603,9 @@ private:
+     mutable std::atomic_bool hasWiredMirrorDisplay_ = false;
+     mutable std::atomic_bool hasVirtualMirrorDisplay_ = false;
+ 
+-#ifdef RS_ENABLE_GPU
+     bool needDrawFrame_ = true;
+     bool needPostAndWait_ = true;
+     bool isLastFrameNeedPostAndWait_ = true;
+-#endif
+ 
+     bool isNeedResetClearMemoryTask_ = false;
+     bool watermarkFlag_ = false;
+@@ -814,9 +812,7 @@ private:
+     friend class RSProfiler;
+ #endif
+     std::set<pid_t> exitedPidSet_;
+-#ifdef RS_ENABLE_GPU
+     RSDrawFrame drawFrame_;
+-#endif
+     std::unique_ptr<RSRenderThreadParams> renderThreadParams_ = nullptr; // sync to render thread
+     std::unordered_map<int32_t, int32_t> surfacePidNeedDropFrame_;  // pid -> dropFrameLevel
+     RSVsyncRateReduceManager rsVsyncRateReduceManager_;
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.cpp
+index 21b9a81467..534e92405c 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.cpp
+@@ -30,6 +30,7 @@
+ #include "platform/common/rs_system_properties.h"
+ #include "platform/ohos/backend/rs_surface_ohos_raster.h"
+ #include "render/rs_drawing_filter.h"
++#include "info_collection/rs_layer_compose_collection.h"
+ #include "render/rs_skia_filter.h"
+ 
+ #ifdef RS_ENABLE_GPU
+@@ -118,6 +119,9 @@ void RSBaseRenderEngine::Init()
+     renderContext_->SetUpGpuContext();
+ #endif
+ #endif // RS_ENABLE_GL || RS_ENABLE_VK
++#if defined(RS_ENABLE_GPU) && !defined(RS_ENABLE_GL) && !defined(RS_ENABLE_VK)
++    renderContext_ = RenderContext::Create();
++#endif
+ #if (defined(RS_ENABLE_EGLIMAGE) && defined(RS_ENABLE_GPU)) || defined(RS_ENABLE_VK)
+     imageManager_ = RSImageManager::Create(renderContext_);
+ #endif // RS_ENABLE_EGLIMAGE
+@@ -612,12 +616,19 @@ std::shared_ptr<Drawing::ColorSpace> RSBaseRenderEngine::ConvertColorSpaceNameTo
+     return colorSpace;
+ }
+ 
++#if (defined(RS_ENABLE_EGLIMAGE) && defined(RS_ENABLE_GPU)) || defined(RS_ENABLE_VK) || defined(RS_ENABLE_GL)
+ void RSBaseRenderEngine::DumpVkImageInfo(std::string &dumpString)
+ {
+     if (imageManager_ != nullptr) {
+         imageManager_->DumpVkImageInfo(dumpString);
+     }
+ }
++#else
++void RSBaseRenderEngine::DumpVkImageInfo(std::string &dumpString)
++{
++    (void)dumpString;
++}
++#endif
+ 
+ std::shared_ptr<Drawing::Image> RSBaseRenderEngine::CreateImageFromBuffer(RSPaintFilterCanvas& canvas,
+     BufferDrawParam& params, VideoInfo& videoInfo)
+@@ -926,6 +937,7 @@ void RSBaseRenderEngine::ShrinkCachesIfNeeded(bool isForUniRedraw)
+ #endif // RS_ENABLE_EGLIMAGE
+ }
+ 
++#if (defined(RS_ENABLE_EGLIMAGE) && defined(RS_ENABLE_GPU)) || defined(RS_ENABLE_VK) || defined(RS_ENABLE_GL)
+ void RSBaseRenderEngine::ClearCacheSet(const std::set<uint64_t>& unmappedCache)
+ {
+     if (imageManager_ != nullptr) {
+@@ -938,5 +950,11 @@ void RSBaseRenderEngine::ClearCacheSet(const std::set<uint64_t>& unmappedCache)
+         }
+     }
+ }
++#else
++void RSBaseRenderEngine::ClearCacheSet(const std::set<uint64_t>& unmappedCache)
++{
++    (void)unmappedCache;
++}
++#endif
+ } // namespace Rosen
+ } // namespace OHOS
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.h b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.h
+index 09d232f07e..dd406a20a8 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/render_thread/rs_base_render_engine.h
+@@ -37,10 +37,10 @@
+ 
+ #include "platform/drawing/rs_surface_frame.h"
+ #include "platform/ohos/rs_surface_ohos.h"
+-#if (defined RS_ENABLE_GL) || (defined RS_ENABLE_VK)
++#if (defined RS_ENABLE_GL) || (defined RS_ENABLE_VK) || (defined RS_ENABLE_GPU)
+ #include "render_context/render_context.h"
+-#endif // RS_ENABLE_GL || RS_ENABLE_VK
+-#if (defined(RS_ENABLE_EGLIMAGE) && defined(RS_ENABLE_GPU)) || defined(RS_ENABLE_VK)
++#endif // RS_ENABLE_GL || RS_ENABLE_VK || RS_ENABLE_GPU
++#if (defined(RS_ENABLE_EGLIMAGE) && defined(RS_ENABLE_GPU)) || defined(RS_ENABLE_VK) || defined(RS_ENABLE_GL)
+ #include "feature/gpuComposition/rs_image_manager.h"
+ #endif // RS_ENABLE_EGLIMAGE
+ #ifdef USE_VIDEO_PROCESSING_ENGINE
+@@ -230,12 +230,10 @@ public:
+     static void SetHighContrast(bool enabled);
+     static bool IsHighContrastEnabled();
+ 
+-#if (defined RS_ENABLE_GL) || (defined RS_ENABLE_VK)
+     const std::shared_ptr<RenderContext>& GetRenderContext()
+     {
+         return renderContext_;
+     }
+-#endif // RS_ENABLE_GL || RS_ENABLE_VK
+     void ResetCurrentContext();
+ #if (defined(RS_ENABLE_EGLIMAGE) && defined(RS_ENABLE_GPU)) || defined(RS_ENABLE_VK)
+     const std::shared_ptr<RSImageManager>& GetImageManager()
+@@ -272,13 +270,13 @@ private:
+ 
+     static bool NeedBilinearInterpolation(const BufferDrawParam& params, const Drawing::Matrix& matrix);
+ 
+-#if (defined RS_ENABLE_GL) || (defined RS_ENABLE_VK)
+     std::shared_ptr<RenderContext> renderContext_ = nullptr;
+-#endif // RS_ENABLE_GL || RS_ENABLE_VK
+ #ifdef RS_ENABLE_VK
+     std::shared_ptr<Drawing::GPUContext> skContext_ = nullptr;
+ #endif
++#if (defined(RS_ENABLE_EGLIMAGE) && defined(RS_ENABLE_GPU)) || defined(RS_ENABLE_VK) || defined(RS_ENABLE_GL)
+     std::shared_ptr<RSImageManager> imageManager_ = nullptr;
++#endif
+     using SurfaceId = uint64_t;
+ #ifdef USE_VIDEO_PROCESSING_ENGINE
+     static bool SetColorSpaceConverterDisplayParameter(
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/slr_scale/rs_slr_scale.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/slr_scale/rs_slr_scale.cpp
+index 33f0270e08..8ed0862c7a 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/slr_scale/rs_slr_scale.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/slr_scale/rs_slr_scale.cpp
+@@ -231,6 +231,7 @@ void RSSLRScaleFunction::ProcessOffscreenImage(RSPaintFilterCanvas& canvas, Draw
+     }
+ }
+ 
++#if defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK)
+ std::shared_ptr<Rosen::Drawing::Image> RSSLRScaleFunction::ProcessSLRImage(RSPaintFilterCanvas& canvas,
+     Drawing::Image& cacheImageProcessed)
+ {
+@@ -261,6 +262,14 @@ std::shared_ptr<Rosen::Drawing::Image> RSSLRScaleFunction::ProcessSLRImage(RSPai
+     return lapLaceBuilder->MakeImage(
+         canvas.GetGPUContext().get(), nullptr, slrImageInfo, false);
+ }
++#else
++std::shared_ptr<Rosen::Drawing::Image> RSSLRScaleFunction::ProcessSLRImage(RSPaintFilterCanvas& canvas,
++    Drawing::Image& cacheImageProcessed)
++{
++    (void)canvas; (void)cacheImageProcessed;
++    return nullptr;
++}
++#endif
+ 
+ std::shared_ptr<Drawing::RuntimeShaderBuilder> RSSLRScaleFunction::SLRImageShaderBuilder(
+     const Drawing::Image& image)
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/rs_render_service.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/rs_render_service.cpp
+index 235666b011..5519af0b09 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/rs_render_service.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/rs_render_service.cpp
+@@ -46,6 +46,7 @@
+ #include "pipeline/rs_surface_render_node.h"
+ #include "pipeline/rs_uni_render_judgement.h"
+ #include "render_server/transaction/rs_client_to_service_connection.h"
++#include "render/rs_filter_cache_manager.h"
+ #include "rs_profiler.h"
+ #include "rs_render_composer_manager.h"
+ #include "rs_trace.h"
+@@ -226,6 +227,7 @@ void RSRenderService::Run()
+ 
+ void RSRenderService::RegisterRcdMsg()
+ {
++#ifdef RS_ENABLE_GPU
+     if (RSSingleton<RoundCornerDisplayManager>::GetInstance().GetRcdEnable()) {
+         RS_LOGD("RSSubThreadManager::RegisterRcdMsg");
+         if (!isRcdServiceRegister_) {
+@@ -250,6 +252,7 @@ void RSRenderService::RegisterRcdMsg()
+         }
+         RS_LOGD("RSSubThreadManager::RegisterRcdMsg Registed rcd renderservice already.");
+     }
++#endif
+ }
+ 
+ std::pair<sptr<RSIClientToServiceConnection>, sptr<RSIClientToRenderConnection>> RSRenderService::CreateConnection(
+@@ -667,6 +670,7 @@ static void DestroyGLES()
+ 
+ void RSRenderService::DumpGpuInfo(std::string& dumpString) const
+ {
++#ifdef RS_ENABLE_GL
+     InitGLES(); // This is necessary because you cannot query GPU information without initialization.
+     dumpString.append("\n");
+     dumpString.append("-- DumpGpuInfo: \n");
+@@ -687,6 +691,9 @@ void RSRenderService::DumpGpuInfo(std::string& dumpString) const
+     dumpString.append(glShadingLanguageVersion ? glShadingLanguageVersion : "Unknown");
+     dumpString.append("\n");
+     DestroyGLES();
++#else
++    dumpString.append("\n-- DumpGpuInfo: GL disabled\n");
++#endif
+ }
+ #endif
+ 
+@@ -1004,12 +1011,14 @@ void RSRenderService::RegisterBufferFuncs()
+ // need called after GraphicFeatureParamManager::GetInstance().Init();
+ void RSRenderService::FilterCCMInit()
+ {
++#ifdef RS_ENABLE_GPU
+     RSFilterCacheManager::isCCMFilterCacheEnable_ = FilterParam::IsFilterCacheEnable();
+     RSFilterCacheManager::isCCMEffectMergeEnable_ = FilterParam::IsEffectMergeEnable();
+     RSProperties::SetFilterCacheEnabledByCCM(RSFilterCacheManager::isCCMFilterCacheEnable_);
+     RSProperties::SetBlurAdaptiveAdjustEnabledByCCM(FilterParam::IsBlurAdaptiveAdjust());
+     GraphicsEffectEngine::GERender::SetMesablurAllEnabledByCCM(FilterParam::IsMesablurAllEnable());
+     GEMESABlurShaderFilter::SetMesaModeByCCM(FilterParam::GetSimplifiedMesaMode());
++#endif
+ }
+ } // namespace Rosen
+ } // namespace OHOS
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.cpp
+index 3fa26a03dc..f122dfde29 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.cpp
+@@ -124,9 +124,7 @@ RSClientToServiceConnection::RSClientToServiceConnection(
+     : remotePid_(remotePid),
+       renderService_(renderService),
+       mainThread_(mainThread),
+-#ifdef RS_ENABLE_GPU
+       renderThread_(RSUniRenderThread::Instance()),
+-#endif
+       screenManager_(screenManager),
+       token_(token),
+       connDeathRecipient_(new RSConnectionDeathRecipient(this)),
+@@ -1616,7 +1614,7 @@ ErrCode RSClientToServiceConnection::GetScreenActiveMode(uint64_t id, RSScreenMo
+         RSRenderComposerManager::GetInstance().PostSyncTask(id,
+             [=, &screenModeInfo]() { return screenManager_->GetScreenActiveMode(id, screenModeInfo); });
+ #else
+-        return screenModeInfo;
++        return ERR_OK;
+ #endif
+     } else if (mainThread_ != nullptr) {
+         mainThread_->ScheduleTask(
+@@ -1645,6 +1643,7 @@ ErrCode RSClientToServiceConnection::GetMemoryGraphic(int pid, MemoryGraphic& me
+     }
+     bool enable;
+     if (GetUniRenderEnabled(enable) == ERR_OK && enable) {
++#ifdef RS_ENABLE_GPU
+         renderThread_.PostSyncTask(
+             [weakThis = wptr<RSClientToServiceConnection>(this), &memoryGraphic, &pid] {
+                 sptr<RSClientToServiceConnection> connection = weakThis.promote();
+@@ -1655,6 +1654,9 @@ ErrCode RSClientToServiceConnection::GetMemoryGraphic(int pid, MemoryGraphic& me
+                     connection->renderThread_.GetRenderEngine()->GetRenderContext()->GetDrGPUContext());
+             });
+         return ERR_OK;
++#else
++        return ERR_INVALID_VALUE;
++#endif
+     } else {
+         return ERR_INVALID_VALUE;
+     }
+@@ -2461,6 +2463,7 @@ bool RSClientToServiceConnection::UnRegisterTypeface(uint64_t globalUniqueId)
+         return true;
+     }
+     uint32_t uniqueId = typeface->GetUniqueID();
++#ifdef RS_ENABLE_GPU
+     auto task = [uniqueId]() {
+         auto context = RSUniRenderThread::Instance().GetRenderEngine()->GetRenderContext()->GetDrGPUContext();
+         if (context) {
+@@ -2469,6 +2472,9 @@ bool RSClientToServiceConnection::UnRegisterTypeface(uint64_t globalUniqueId)
+         }
+     };
+     RSUniRenderThread::Instance().PostTask(task);
++#else
++    (void)uniqueId;
++#endif
+     RSTypefaceCache::Instance().AddDelayDestroyQueue(globalUniqueId);
+     return true;
+ }
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.h b/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.h
+index b4715a9c0a..4aa871c69c 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.h
+@@ -449,9 +449,7 @@ private:
+     pid_t remotePid_;
+     wptr<RSRenderService> renderService_;
+     RSMainThread* mainThread_ = nullptr;
+-#ifdef RS_ENABLE_GPU
+     RSUniRenderThread& renderThread_;
+-#endif
+     sptr<RSScreenManager> screenManager_;
+     sptr<IRemoteObject> token_;
+ 
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/BUILD.gn b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/BUILD.gn
+index eacf5ff474..ce66179def 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/BUILD.gn
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/BUILD.gn
+@@ -405,29 +405,27 @@ ohos_source_set("render_service_base_src") {
+     "src/dirty_region/rs_optimize_canvas_dirty_collector.cpp",
+   ]
+ 
+-  if (rs_enable_gpu) {
+-    sources += [
+-      #drawable
+-      "src/drawable/rs_drawable.cpp",
+-      "src/drawable/rs_misc_drawable.cpp",
+-      "src/drawable/rs_property_drawable.cpp",
+-      "src/drawable/rs_property_drawable_background.cpp",
+-      "src/drawable/rs_property_drawable_foreground.cpp",
+-      "src/drawable/rs_point_light_drawable.cpp",
+-      "src/drawable/rs_property_drawable_utils.cpp",
+-      "src/drawable/rs_render_node_drawable_adapter.cpp",
+-      "src/drawable/rs_render_node_shadow_drawable.cpp",
+-
+-      #params
+-      "src/params/rs_canvas_drawing_render_params.cpp",
+-      "src/params/rs_effect_render_params.cpp",
+-      "src/params/rs_logical_display_render_params.cpp",
+-      "src/params/rs_render_params.cpp",
+-      "src/params/rs_render_thread_params.cpp",
+-      "src/params/rs_screen_render_params.cpp",
+-      "src/params/rs_surface_render_params.cpp",
+-    ]
+-  }
++  sources += [
++    #drawable
++    "src/drawable/rs_drawable.cpp",
++    "src/drawable/rs_misc_drawable.cpp",
++    "src/drawable/rs_property_drawable.cpp",
++    "src/drawable/rs_property_drawable_background.cpp",
++    "src/drawable/rs_property_drawable_foreground.cpp",
++    "src/drawable/rs_point_light_drawable.cpp",
++    "src/drawable/rs_property_drawable_utils.cpp",
++    "src/drawable/rs_render_node_drawable_adapter.cpp",
++    "src/drawable/rs_render_node_shadow_drawable.cpp",
++
++    #params
++    "src/params/rs_canvas_drawing_render_params.cpp",
++    "src/params/rs_effect_render_params.cpp",
++    "src/params/rs_logical_display_render_params.cpp",
++    "src/params/rs_render_params.cpp",
++    "src/params/rs_render_thread_params.cpp",
++    "src/params/rs_screen_render_params.cpp",
++    "src/params/rs_surface_render_params.cpp",
++  ]
+ 
+   if (defined(input_ext_feature_magiccursor) && input_ext_feature_magiccursor) {
+     sources += [
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/drawable/rs_property_drawable_utils.h b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/drawable/rs_property_drawable_utils.h
+index e9cb9d84b7..9363d5b58d 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/drawable/rs_property_drawable_utils.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/drawable/rs_property_drawable_utils.h
+@@ -46,6 +46,8 @@ enum class RoundingStrategyType : uint8_t {
+ namespace Drawing {
+ class GEVisualEffectContainer;
+ }
++class RSDrawingFilter;
++class RSFilterCacheManager;
+ 
+ class RSPropertyDrawableUtils {
+ public:
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_paint_filter_canvas.h b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_paint_filter_canvas.h
+index 729f83d738..84d248169e 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_paint_filter_canvas.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_paint_filter_canvas.h
+@@ -52,9 +52,7 @@ public:
+ 
+     uint32_t GetSaveCount() const override;
+ 
+-#ifdef RS_ENABLE_GPU
+     std::shared_ptr<Drawing::GPUContext> GetGPUContext() override;
+-#endif
+ 
+     void DrawSdf(const Drawing::SDFShapeBase& shape) override;
+     void DrawPoint(const Drawing::Point& point) override;
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_render_node.h b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_render_node.h
+index 2ea1b2eec2..26a88f8795 100755
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_render_node.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/pipeline/rs_render_node.h
+@@ -820,7 +820,6 @@ public:
+     {
+         return;
+     }
+-#ifdef RS_ENABLE_GPU
+     std::unique_ptr<RSRenderParams>& GetStagingRenderParams()
+     {
+         return stagingRenderParams_;
+@@ -829,7 +828,6 @@ public:
+     // Deprecated! Do not use this interface.
+     // This interface has crash risks and will be deleted in later versions.
+     const std::unique_ptr<RSRenderParams>& GetRenderParams() const;
+-#endif
+     void UpdatePointLightDirtySlot();
+     void AccumulateDirtyInOcclusion(bool isOccluded);
+     void RecordCurDirtyStatus();
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/property/rs_properties.h b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/property/rs_properties.h
+index e4a5e0815a..f0a9907636 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/property/rs_properties.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/property/rs_properties.h
+@@ -52,9 +52,7 @@ namespace DrawableV2 {
+ class RSBackgroundImageDrawable;
+ class RSBackgroundFilterDrawable;
+ class RSShadowDrawable;
+-#ifdef RS_ENABLE_GPU
+ class RSFilterDrawable;
+-#endif
+ }
+ class RSB_EXPORT RSProperties final {
+ public:
+@@ -1133,8 +1131,8 @@ private:
+     void CreateFilterCacheManagerIfNeed();
+     std::unique_ptr<RSFilterCacheManager> backgroundFilterCacheManager_;
+     std::unique_ptr<RSFilterCacheManager> foregroundFilterCacheManager_;
+-    static bool filterCacheEnabled_;
+ #endif
++    static bool filterCacheEnabled_;
+     static bool blurAdaptiveAdjustEnabled_;
+     static const bool IS_UNI_RENDER;
+     static const bool FOREGROUND_FILTER_ENABLED;
+@@ -1152,9 +1150,7 @@ private:
+     friend class DrawableV2::RSBackgroundImageDrawable;
+     friend class DrawableV2::RSBackgroundFilterDrawable;
+     friend class DrawableV2::RSShadowDrawable;
+-#ifdef RS_ENABLE_GPU
+     friend class DrawableV2::RSFilterDrawable;
+-#endif
+ #ifdef RS_PROFILER_ENABLED
+     friend class RSProfiler;
+ #endif
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/render/rs_filter_cache_manager.h b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/render/rs_filter_cache_manager.h
+index f073d4b350..181484ca04 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/render/rs_filter_cache_manager.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/include/render/rs_filter_cache_manager.h
+@@ -17,6 +17,7 @@
+ #define RENDER_SERVICE_BASE_PROPERTY_RS_FILTER_CACHE_MANAGER_H
+ 
+ #include <atomic>
++#include <memory>
+ #if (defined(RS_ENABLE_GL) || defined(RS_ENABLE_VK))
+ #include <condition_variable>
+ 
+@@ -250,6 +251,68 @@ public:
+ };
+ } // namespace Rosen
+ } // namespace OHOS
++#else
++#include "common/rs_common_def.h"
++#include "common/rs_rect.h"
++#include "render/rs_filter.h"
++
++namespace OHOS {
++namespace Rosen {
++class RSFilterCacheManager final {
++public:
++    RSFilterCacheManager() = default;
++    ~RSFilterCacheManager() = default;
++    RSFilterCacheManager(const RSFilterCacheManager&) = delete;
++    RSFilterCacheManager(const RSFilterCacheManager&&) = delete;
++    RSFilterCacheManager& operator=(const RSFilterCacheManager&) = delete;
++    RSFilterCacheManager& operator=(const RSFilterCacheManager&&) = delete;
++
++    const RectI& GetCachedImageRegion() const { static RectI rect; return rect; }
++    FilterCacheType GetCachedType() const { return FilterCacheType::NONE; }
++    bool IsFilterCacheValidForOcclusion() { return false; }
++    bool IsFilterCacheValid() const { return false; }
++    bool IsForceUseFilterCache() const { return false; }
++    bool IsForceClearFilterCache() const { return false; }
++    bool IsSkippingFrame() const { return false; }
++    bool LastHpaeClearCache() const { return false; }
++    bool NeedPendingPurge() const { return false; }
++    bool CheckAndUpdateAIBarCacheStatus(bool) { return false; }
++    bool ReduceCacheUpdateInterval() { return false; }
++    bool ReduceCacheUpdateIntervalIfPendingPurge() { return false; }
++    bool WouldDrawLargeAreaBlur() { return false; }
++    bool WouldDrawLargeAreaBlurPrecisely() { return false; }
++    bool ForceUpadateCacheByHpae() { return false; }
++    bool IsFilterCacheMemExceedThreshold() const { return false; }
++    bool ClearCacheAfterDrawing() const { return false; }
++    RSFilter::FilterType GetFilterType() const { return RSFilter::NONE; }
++
++    void MarkFilterForceUseCache(bool = true) {}
++    void MarkFilterForceClearCache() {}
++    void MarkFilterRegionChanged() {}
++    void MarkFilterRegionInteractWithDirty() {}
++    void MarkForceClearCacheWithLastFrame() {}
++    void MarkFilterRegionIsLargeArea() {}
++    void MarkEffectNode() {}
++    void MarkNeedClearFilterCache(NodeId) {}
++    void MarkRotationChanged() {}
++    void MarkNodeIsOccluded(bool) {}
++    void MarkDebugEnabled() {}
++    void MarkInForegroundFilterAndCheckNeedForceClearCache(NodeId) {}
++    void RecordFilterInfos(const std::shared_ptr<RSFilter>&) {}
++    void SwapDataAndInitStagingFlags(std::unique_ptr<RSFilterCacheManager>&) {}
++    void ReleaseCacheOffTree() {}
++    void StopFilterPartialRender() {}
++    void CompactFilterCache() {}
++    void InvalidateFilterCache(FilterCacheType = FilterCacheType::BOTH) {}
++    void ResetFilterCache(const std::shared_ptr<void>&, const std::shared_ptr<void>&, RectI, bool = false) {}
++    static bool GetFilterInvalid() { return false; }
++    static void SetFilterInvalid(bool) {}
++
++    static inline bool isCCMFilterCacheEnable_ = false;
++    static inline bool isCCMEffectMergeEnable_ = false;
++};
++} // namespace Rosen
++} // namespace OHOS
+ #endif
+ 
+ #endif // RENDER_SERVICE_BASE_PROPERTY_RS_FILTER_CACHE_MANAGER_H
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/feature/color_picker/rs_color_picker_utils.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/feature/color_picker/rs_color_picker_utils.cpp
+index 785c251c18..1a537e0f60 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/feature/color_picker/rs_color_picker_utils.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/feature/color_picker/rs_color_picker_utils.cpp
+@@ -56,6 +56,7 @@ bool ExecColorPick(const std::weak_ptr<IColorPickerManager>& weakManager, const
+         return false;
+     }
+ 
++#ifdef RS_ENABLE_GPU
+     auto image = std::make_shared<Drawing::Image>();
+     Drawing::TextureOrigin origin = Drawing::TextureOrigin::BOTTOM_LEFT;
+     if (!image->BuildFromTexture(*gpuCtx, colorPickerInfo.backendTexture_.GetTextureInfo(), origin,
+@@ -76,6 +77,10 @@ bool ExecColorPick(const std::weak_ptr<IColorPickerManager>& weakManager, const
+     }
+     RS_LOGE("ColorPicker: PickColor failed");
+     return false;
++#else
++    (void)colorPickerInfo;
++    return false;
++#endif
+ }
+ } // namespace
+ 
+@@ -85,6 +90,7 @@ std::unique_ptr<ColorPickerInfo> CreateColorPickerInfo(Drawing::Surface* drawing
+     if (!drawingSurface || !snapshot) {
+         return nullptr;
+     }
++#ifdef RS_ENABLE_GPU
+     Drawing::TextureOrigin origin = Drawing::TextureOrigin::BOTTOM_LEFT;
+     auto backendTexture = snapshot->GetBackendTexture(false, &origin);
+     if (!backendTexture.IsValid()) {
+@@ -95,6 +101,10 @@ std::unique_ptr<ColorPickerInfo> CreateColorPickerInfo(Drawing::Surface* drawing
+     auto colorSpace = imageInfo.GetColorSpace();
+     Drawing::BitmapFormat bitmapFormat = { imageInfo.GetColorType(), imageInfo.GetAlphaType() };
+     return std::make_unique<ColorPickerInfo>(colorSpace, bitmapFormat, backendTexture, snapshot, manager);
++#else
++    (void)drawingSurface; (void)snapshot; (void)manager;
++    return nullptr;
++#endif
+ }
+ 
+ float CalculateLuminance(Drawing::ColorQuad color)
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_effect_render_node.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_effect_render_node.cpp
+index c5d2ab60ea..e8d2b0027d 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_effect_render_node.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_effect_render_node.cpp
+@@ -86,8 +86,12 @@ void RSEffectRenderNode::ProcessRenderBeforeChildren(RSPaintFilterCanvas& canvas
+     // 1. No child with useEffect(true) (needFilter_ == false)
+     // 2. Background filter is null
+     // 3. Canvas is offscreen
++    bool effectMergeEnable = false;
++#ifdef RS_ENABLE_GPU
++    effectMergeEnable = RSSystemProperties::GetEffectMergeEnabled() && RSFilterCacheManager::isCCMEffectMergeEnable_;
++#endif
+     if (!properties.GetHaveEffectRegion() || properties.GetBackgroundFilter() == nullptr ||
+-        !(RSSystemProperties::GetEffectMergeEnabled() && RSFilterCacheManager::isCCMEffectMergeEnable_) ||
++        !effectMergeEnable ||
+         canvas.GetCacheType() == RSPaintFilterCanvas::CacheType::OFFSCREEN) {
+         canvas.SetEffectData(nullptr);
+         return;
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_paint_filter_canvas.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_paint_filter_canvas.cpp
+index 27e611e010..b2646fb618 100755
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_paint_filter_canvas.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_paint_filter_canvas.cpp
+@@ -89,12 +89,10 @@ CM_INLINE uint32_t RSPaintFilterCanvasBase::GetSaveCount() const
+     return canvas_->GetSaveCount();
+ }
+ 
+-#ifdef RS_ENABLE_GPU
+ std::shared_ptr<Drawing::GPUContext> RSPaintFilterCanvasBase::GetGPUContext()
+ {
+     return canvas_ != nullptr ? canvas_->GetGPUContext() : nullptr;
+ }
+-#endif
+ 
+ void RSPaintFilterCanvasBase::DrawPoint(const Point& point)
+ {
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_render_node.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_render_node.cpp
+index 3228cb402b..5970852fb5 100755
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_render_node.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_render_node.cpp
+@@ -1787,17 +1787,20 @@ void RSRenderNode::ShowSetIsOnetheTreeCntIfNeed(const std::string& funcName, Nod
+     g_setIsOntheTreeCnt = 0;
+ }
+ 
+-#ifdef RS_ENABLE_GPU
+ // Deprecated! Do not use this interface.
+ // This interface has crash risks and will be deleted in later versions.
+ const std::unique_ptr<RSRenderParams>& RSRenderNode::GetRenderParams() const
+ {
++#ifdef RS_ENABLE_GPU
+     if (renderDrawable_ == nullptr) {
+         DrawableV2::RSRenderNodeDrawableAdapter::OnGenerate(shared_from_this());
+     }
+     return renderDrawable_->renderParams_;
+-}
++#else
++    static const std::unique_ptr<RSRenderParams> empty;
++    return empty;
+ #endif
++}
+ 
+ RectI RSRenderNode::GetDrawCmdListRect() const
+ {
+@@ -2475,6 +2478,7 @@ bool RSRenderNode::IsFilterCacheValid() const
+ 
+ bool RSRenderNode::IsAIBarFilter() const
+ {
++#ifdef RS_ENABLE_GPU
+     if (!RSSystemProperties::GetBlurEnabled() || !RSProperties::filterCacheEnabled_) {
+         ROSEN_LOGD("blur is disabled or filter cache is disabled.");
+         return false;
+@@ -2485,6 +2489,9 @@ bool RSRenderNode::IsAIBarFilter() const
+         return false;
+     }
+     return filterDrawable->IsAIBarFilter();
++#else
++    return false;
++#endif
+ }
+ 
+ bool RSRenderNode::CheckAndUpdateAIBarCacheStatus(bool intersectHwcDamage) const
+@@ -2842,6 +2849,7 @@ void RSRenderNode::UpdateFilterCacheWithSelfDirty()
+ 
+ void RSRenderNode::UpdatePendingPurgeFilterDirtyRect(RSDirtyRegionManager& dirtyManager, RSDrawableSlot slot)
+ {
++#ifdef RS_ENABLE_GPU
+     auto invokeFunc = [slot, &dirtyManager, this] (
+         std::shared_ptr<DrawableV2::RSFilterDrawable> filterDrawable) {
+         if (filterDrawable == nullptr || IsForceClearOrUseFilterCache(filterDrawable)) {
+@@ -2869,6 +2877,10 @@ void RSRenderNode::UpdatePendingPurgeFilterDirtyRect(RSDirtyRegionManager& dirty
+         }
+     };
+     RSRenderNode::InvokeFilterDrawable(slot, invokeFunc);
++#else
++    (void)dirtyManager;
++    (void)slot;
++#endif
+ }
+ 
+ void RSRenderNode::UpdateDirtySlotsAndPendingNodes(RSDrawableSlot slot)
+@@ -4500,6 +4512,7 @@ void RSRenderNode::UpdateSrcOrClipedAbsDrawRectChangeState(const RectI& clipRect
+ 
+ void RSRenderNode::NodeDrawLargeAreaBlur(std::pair<bool, bool>& nodeDrawLargeAreaBlur)
+ {
++#ifdef RS_ENABLE_GPU
+     bool flagPredict = false;
+     bool flagCurrent = false;
+     std::vector<RSDrawableSlot> drawableSlotTypes = {RSDrawableSlot::MATERIAL_FILTER, RSDrawableSlot::BACKGROUND_FILTER,
+@@ -4513,6 +4526,9 @@ void RSRenderNode::NodeDrawLargeAreaBlur(std::pair<bool, bool>& nodeDrawLargeAre
+     }
+     nodeDrawLargeAreaBlur.first = flagPredict;
+     nodeDrawLargeAreaBlur.second = flagCurrent;
++#else
++    nodeDrawLargeAreaBlur = {false, false};
++#endif
+ }
+ 
+ void RSRenderNode::OnSync()
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_surface_render_node.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_surface_render_node.cpp
+index a0dc3f9176..a726668440 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_surface_render_node.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/pipeline/rs_surface_render_node.cpp
+@@ -3630,11 +3630,13 @@ void RSSurfaceRenderNode::CalDrawBehindWindowRegion()
+     RS_LOGD("RSSurfaceRenderNode::CalDrawBehindWindowRegion: Id: %{public}" PRIu64 ", BehindWindowRegion: %{public}s",
+         GetId(), region.ToString().c_str());
+     drawBehindWindowRegion_ = region;
++#ifdef RS_ENABLE_GPU
+     auto filterDrawable = GetFilterDrawable(false);
+     if (!filterDrawable) {
+         return;
+     }
+     filterDrawable->SetDrawBehindWindowRegion(region);
++#endif
+ }
+ 
+ RectI RSSurfaceRenderNode::GetFilterRect() const
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/rs_render_service_client.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/rs_render_service_client.cpp
+index e2d0a5e84b..57cb641451 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/rs_render_service_client.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/rs_render_service_client.cpp
+@@ -181,7 +181,7 @@ std::shared_ptr<RSSurface> RSRenderServiceClient::CreateRSSurface(const sptr<Sur
+     }
+ #endif
+ 
+-#if defined (RS_ENABLE_GL)
++#if defined (RS_ENABLE_GL) && defined (RS_ENABLE_EGLIMAGE)
+     if (RSSystemProperties::GetGpuApiType() == Rosen::GpuApiType::OPENGL) {
+         return std::make_shared<RSSurfaceOhosGl>(surface); // GPU render
+     }
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/property/rs_properties.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/property/rs_properties.cpp
+index 4fd0930e27..27a343c14f 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/property/rs_properties.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/property/rs_properties.cpp
+@@ -141,6 +141,13 @@ void RSProperties::SetFilterCacheEnabledByCCM(bool isCCMFilterCacheEnable)
+ #else
+ bool RSProperties::filterCacheEnabled_ = false;
+ #endif
++#else
++bool RSProperties::filterCacheEnabled_ = false;
++void RSProperties::SetFilterCacheEnabledByCCM(bool isCCMFilterCacheEnable)
++{
++    (void)isCCMFilterCacheEnable;
++    filterCacheEnabled_ = false;
++}
+ #endif
+ 
+ bool RSProperties::blurAdaptiveAdjustEnabled_ = false;
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_colorful_shadow_filter.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_colorful_shadow_filter.cpp
+index d122071494..ace3d6590a 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_colorful_shadow_filter.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_colorful_shadow_filter.cpp
+@@ -65,6 +65,7 @@ std::shared_ptr<Drawing::Image> RSColorfulShadowFilter::DrawImageRectWithColor(D
+     }
+ 
+     RS_OPTIONAL_TRACE_NAME("ApplyShadowColorFilter");
++#ifdef RS_ENABLE_GPU
+     std::shared_ptr<Drawing::Surface> surface = Drawing::Surface::MakeRenderTarget(canvas.GetGPUContext().get(),
+         false, image->GetImageInfo());
+     if (!surface) {
+@@ -86,6 +87,10 @@ std::shared_ptr<Drawing::Image> RSColorfulShadowFilter::DrawImageRectWithColor(D
+     canvas1->DrawImage(*image, 0.f, 0.f, samplingOptions);
+     canvas1->DetachBrush();
+     return surface->GetImageSnapshot();
++#else
++    (void)canvas;
++    return image;
++#endif
+ }
+ 
+ void RSColorfulShadowFilter::DrawImageRect(Drawing::Canvas &canvas, const std::shared_ptr<Drawing::Image> &image,
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_foreground_effect_filter.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_foreground_effect_filter.cpp
+index 786f04899c..ea007e939d 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_foreground_effect_filter.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_foreground_effect_filter.cpp
+@@ -265,12 +265,14 @@ void RSForegroundEffectFilter::ApplyForegroundEffect(Drawing::Canvas& canvas,
+ void RSForegroundEffectFilter::DrawImageRect(Drawing::Canvas& canvas, const std::shared_ptr<Drawing::Image>& image,
+     const Drawing::Rect& src, const Drawing::Rect& dst) const
+ {
++#ifdef RS_ENABLE_GPU
+     if (colorPreprocess_) {
+         // filter color and then apply foreground effect
+         auto filteredImage = RSColorAdaptiveFilter::ApplyFilter(canvas.GetGPUContext(), image, grayScale_);
+         ApplyForegroundEffect(canvas, filteredImage, ForegroundEffectParam(src, dst));
+         return;
+     }
++#endif
+     ForegroundEffectParam param = ForegroundEffectParam(src, dst);
+     ApplyForegroundEffect(canvas, image, param);
+ }
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_render_light_blur_filter.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_render_light_blur_filter.cpp
+index 2aa058c7a4..4209341a93 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_render_light_blur_filter.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render/rs_render_light_blur_filter.cpp
+@@ -158,6 +158,7 @@ std::shared_ptr<Drawing::Image> RSLightBlurShaderFilter::GetDownSampleImage4x(
+     const std::shared_ptr<Drawing::Image>& srcImage, Drawing::Canvas& canvas,
+     Drawing::RectI& src, Drawing::RectI& dst) const
+ {
++#ifdef RS_ENABLE_GPU
+     if (srcImage == nullptr) {
+         return nullptr;
+     }
+@@ -186,11 +187,16 @@ std::shared_ptr<Drawing::Image> RSLightBlurShaderFilter::GetDownSampleImage4x(
+ 
+     downSample4xBuilder.SetUniform("offset", DOWN_SAMPLE_4X_OFFSET, DOWN_SAMPLE_4X_OFFSET);
+     return downSample4xBuilder.MakeImage(canvas.GetGPUContext().get(), nullptr, middleInfo, false);
++#else
++    (void)srcImage; (void)canvas; (void)src; (void)dst;
++    return nullptr;
++#endif
+ }
+ 
+ std::shared_ptr<Drawing::Image> RSLightBlurShaderFilter::GetDownSample4xAndMixImage(Drawing::Canvas& canvas,
+     const std::shared_ptr<Drawing::Image>& image) const
+ {
++#ifdef RS_ENABLE_GPU
+     if (downSample4xAndMixShader_ == nullptr) {
+         return nullptr;
+     }
+@@ -225,6 +231,10 @@ std::shared_ptr<Drawing::Image> RSLightBlurShaderFilter::GetDownSample4xAndMixIm
+     Drawing::TileMode::CLAMP, Drawing::TileMode::CLAMP, SAMPLING_OPTIONS, matrix2));
+     downsample4xAndMixBuilder.SetUniform("offset", DOWN_SAMPLE_4X_OFFSET, DOWN_SAMPLE_4X_OFFSET);
+     return downsample4xAndMixBuilder.MakeImage(canvas.GetGPUContext().get(), nullptr, middleInfo, false);
++#else
++    (void)canvas; (void)image;
++    return nullptr;
++#endif
+ }
+ 
+ void RSLightBlurShaderFilter::ApplyLightBlur(Drawing::Canvas& canvas,
+@@ -318,8 +328,13 @@ void RSLightBlurShaderFilter::UpdateLightBlurResultCache(const std::shared_ptr<D
+ 
+ bool RSLightBlurShaderFilter::NeedClearLightBlurResultCache(Drawing::Canvas& canvas) const
+ {
++#ifdef RS_ENABLE_GPU
+     return (lightBlurResultCache_[0] != nullptr && !lightBlurResultCache_[0]->IsValid(canvas.GetGPUContext().get())) ||
+         (lightBlurResultCache_[1] != nullptr && !lightBlurResultCache_[1]->IsValid(canvas.GetGPUContext().get()));
++#else
++    (void)canvas;
++    return false;
++#endif
+ }
+ 
+ void RSLightBlurShaderFilter::ClearLightBlurResultCache()
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_client/core/pipeline/rs_render_thread.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_client/core/pipeline/rs_render_thread.cpp
+index 393f9af128..491e673f24 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_client/core/pipeline/rs_render_thread.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_client/core/pipeline/rs_render_thread.cpp
+@@ -115,6 +115,7 @@ RSRenderThread& RSRenderThread::Instance()
+ 
+ RSRenderThread::RSRenderThread()
+ {
++#ifdef RS_ENABLE_GPU
+     FontCollection::RegisterUnloadFontFinishCallback([](const FontCollection*, const FontEventInfo& info) {
+         std::vector uniqueIds = info.uniqueIds;
+         auto task = [uniqueIds]() {
+@@ -125,6 +126,7 @@ RSRenderThread::RSRenderThread()
+         };
+         RSRenderThread::Instance().PostTask(task);
+     });
++#endif
+     mainFunc_ = [&]() {
+         uint64_t renderStartTimeStamp = jankDetector_->GetSysTimeNs();
+         RS_TRACE_BEGIN("RSRenderThread DrawFrame: " + std::to_string(timestamp_));

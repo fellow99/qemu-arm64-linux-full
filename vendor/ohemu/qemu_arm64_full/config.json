@@ -33,7 +33,7 @@
         {
           "component": "appspawn",
           "features": [
-            "appspawn_support_nweb=false"
+            "appspawn_support_nweb=true"
           ]
         }
       ]
@@ -505,6 +505,10 @@
         {
           "component": "selinux",
           "features": []
+        },
+        {
+          "component": "mksh",
+          "features": []
         }
       ]
     },
@@ -776,7 +780,7 @@
           "component": "ace_engine",
           "features": [
             "ace_engine_feature_enable_accessibility=true",
-            "ace_engine_feature_enable_web=false",
+            "ace_engine_feature_enable_web=true",
             "ace_engine_feature_enable_gpu=false",
             "ace_engine_feature_enable_upgrade_skia=true"
           ]
@@ -894,6 +898,15 @@
       "components": [
         {
           "component": "config_policy",
+          "features": []
+        }
+      ]
+    },
+    {
+      "subsystem": "web",
+      "components": [
+        {
+          "component": "webview",
           "features": []
         }
       ]

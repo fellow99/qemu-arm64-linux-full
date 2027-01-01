@@ -1,0 +1,96 @@
+diff --git a/foundation/communication/dsoftbus/core/discovery/coap/nstackx_coap/src/disc_nstackx_adapter.c b/foundation/communication/dsoftbus/core/discovery/coap/nstackx_coap/src/disc_nstackx_adapter.c
+index 91c8a1741..f92f92012 100644
+--- a/foundation/communication/dsoftbus/core/discovery/coap/nstackx_coap/src/disc_nstackx_adapter.c
++++ b/foundation/communication/dsoftbus/core/discovery/coap/nstackx_coap/src/disc_nstackx_adapter.c
+@@ -648,10 +648,10 @@ static int32_t SetLocalLinkInfo(LinkStatus status, int32_t ifnameIdx)
+         return SOFTBUS_DISCOVER_COAP_NOT_INIT;
+     }
+ 
+-    (void)memset_s(g_localDeviceInfo->localIfInfo, sizeof(NSTACKX_InterfaceInfo), 0,
++    (void)memset_s((void*)g_localDeviceInfo->localIfInfo, sizeof(NSTACKX_InterfaceInfo), 0,
+         sizeof(NSTACKX_InterfaceInfo));
+     if (status == LINK_STATUS_DOWN) {
+-        if (strcpy_s(g_localDeviceInfo->localIfInfo->networkName, sizeof(g_localDeviceInfo->localIfInfo->networkName),
++        if (strcpy_s((char*)g_localDeviceInfo->localIfInfo->networkName, sizeof(g_localDeviceInfo->localIfInfo->networkName),
+             g_linkInfo[ifnameIdx].netWorkName) != EOK) {
+             DISC_LOGE(DISC_COAP, "strcpy networkname fail.");
+             (void)SoftBusMutexUnlock(&g_localDeviceInfoLock);
+@@ -659,14 +659,14 @@ static int32_t SetLocalLinkInfo(LinkStatus status, int32_t ifnameIdx)
+         }
+         // Set IpAddr to loop IP assuming the link is down.
+         char *networkIpAddr = (ifnameIdx == WLAN_IF) ? IPV4_LOOP_IP : IPV6_LOOP_IP;
+-        if (strcpy_s(g_localDeviceInfo->localIfInfo->networkIpAddr,
++        if (strcpy_s((char*)g_localDeviceInfo->localIfInfo->networkIpAddr,
+             sizeof(g_localDeviceInfo->localIfInfo->networkIpAddr), networkIpAddr) != EOK) {
+             DISC_LOGE(DISC_COAP, "strcpy networkIpAddr fail.");
+             (void)SoftBusMutexUnlock(&g_localDeviceInfoLock);
+             return SOFTBUS_STRCPY_ERR;
+         }
+     } else {
+-        if (LnnGetLocalStrInfoByIfnameIdx(STRING_KEY_NET_IF_NAME, g_localDeviceInfo->localIfInfo->networkName,
++        if (LnnGetLocalStrInfoByIfnameIdx(STRING_KEY_NET_IF_NAME, (char*)g_localDeviceInfo->localIfInfo->networkName,
+             sizeof(g_localDeviceInfo->localIfInfo->networkName), ifnameIdx) != SOFTBUS_OK) {
+             DISC_LOGE(DISC_COAP, "get local device info from lnn fail.");
+             (void)SoftBusMutexUnlock(&g_localDeviceInfoLock);
+@@ -678,7 +678,7 @@ static int32_t SetLocalLinkInfo(LinkStatus status, int32_t ifnameIdx)
+             (void)SoftBusMutexUnlock(&g_localDeviceInfoLock);
+             return SOFTBUS_STRCPY_ERR;
+         }
+-        if (LnnGetLocalStrInfoByIfnameIdx(STRING_KEY_IP, g_localDeviceInfo->localIfInfo->networkIpAddr,
++        if (LnnGetLocalStrInfoByIfnameIdx(STRING_KEY_IP, (char*)g_localDeviceInfo->localIfInfo->networkIpAddr,
+             sizeof(g_localDeviceInfo->localIfInfo->networkIpAddr), ifnameIdx) != SOFTBUS_OK) {
+             DISC_LOGE(DISC_COAP, "get local device info from lnn fail.");
+             (void)SoftBusMutexUnlock(&g_localDeviceInfoLock);
+@@ -764,9 +764,9 @@ void DiscCoapModifyNstackThread(LinkStatus status, int32_t ifnameIdx)
+ static void FreeLocalDeviceInfo(NSTACKX_LocalDeviceInfoV2 *info)
+ {
+     DISC_CHECK_AND_RETURN_LOGE(info != NULL, DISC_COAP, "info is null");
+-    SoftBusFree(info->name);
+-    SoftBusFree(info->deviceId);
+-    SoftBusFree(info->localIfInfo);
++    SoftBusFree((void*)info->name);
++    SoftBusFree((void*)info->deviceId);
++    SoftBusFree((void*)info->localIfInfo);
+     SoftBusFree(info);
+ }
+ 
+@@ -792,7 +792,7 @@ static NSTACKX_LocalDeviceInfoV2 *DupLocalDeviceInfo(NSTACKX_LocalDeviceInfoV2 *
+     }
+     if (info->ifNums == 1) {
+         dup->localIfInfo = (NSTACKX_InterfaceInfo *)SoftBusCalloc(sizeof(NSTACKX_InterfaceInfo));
+-        if (dup->localIfInfo == NULL || memcpy_s(dup->localIfInfo, sizeof(NSTACKX_InterfaceInfo),
++        if (dup->localIfInfo == NULL || memcpy_s((void*)dup->localIfInfo, sizeof(NSTACKX_InterfaceInfo),
+             info->localIfInfo, sizeof(NSTACKX_InterfaceInfo)) != EOK) {
+             DISC_LOGE(DISC_COAP, "mem local device info If info fail");
+             FreeLocalDeviceInfo(dup);
+@@ -827,7 +827,7 @@ static void UpdateLocalIpByLocalNumInfo(int64_t accountId, int32_t port)
+     }
+     g_localDeviceInfo->deviceId = deviceIdStr;
+     g_localDeviceInfo->deviceHash = (uint64_t)accountId;
+-    if (sprintf_s(g_localDeviceInfo->localIfInfo->serviceData, NSTACKX_MAX_SERVICE_DATA_LEN, "port:%d,%s",
++    if (sprintf_s((char*)g_localDeviceInfo->localIfInfo->serviceData, NSTACKX_MAX_SERVICE_DATA_LEN, "port:%d,%s",
+         port, g_serviceData) < 0) {
+         DISC_LOGE(DISC_COAP, "write service data fail.");
+         cJSON_free(deviceIdStr);
+@@ -909,7 +909,7 @@ static void DeinitLocalInfo(void)
+ {
+     DISC_CHECK_AND_RETURN_LOGE(SoftBusMutexLock(&g_localDeviceInfoLock) == SOFTBUS_OK, DISC_COAP, "lock fail");
+     if (g_localDeviceInfo != NULL && g_localDeviceInfo->localIfInfo != NULL) {
+-        SoftBusFree(g_localDeviceInfo->localIfInfo);
++        SoftBusFree((void*)g_localDeviceInfo->localIfInfo);
+         g_localDeviceInfo->localIfInfo = NULL;
+     }
+     if (g_localDeviceInfo != NULL) {
+diff --git a/foundation/communication/dsoftbus/core/frame/BUILD.gn b/foundation/communication/dsoftbus/core/frame/BUILD.gn
+index 437e7b15a..5f1e1a21a 100644
+--- a/foundation/communication/dsoftbus/core/frame/BUILD.gn
++++ b/foundation/communication/dsoftbus/core/frame/BUILD.gn
+@@ -456,6 +456,8 @@ if (defined(ohos_lite)) {
+     if (is_standard_system) {
+       external_deps += dsoftbus_server_common_external_deps
+       external_deps += [
++        "bundle_framework:appexecfwk_base",
++        "bundle_framework:appexecfwk_core",
+         "device_auth:deviceauth_sdk",
+         "hilog:libhilog",
+         "ipc:ipc_single",

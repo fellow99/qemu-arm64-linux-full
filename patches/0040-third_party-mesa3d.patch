@@ -1,0 +1,211 @@
+diff --git a/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c b/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
+index a80db407797..c71a8754c5a 100644
+--- a/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
++++ b/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
+@@ -2,6 +2,8 @@
+ 
+ #include <stdlib.h>
+ #include <string.h>
++#include <unistd.h>
++#include <dlfcn.h>
+ 
+ #include <vulkan/vulkan.h>
+ 
+@@ -174,15 +176,121 @@ ohos_drawable_info(struct dri_drawable *draw, int *x, int *y, int *w, int *h,
+                    void *loaderPrivate)
+ {
+    struct dri2_egl_surface *dri2_surf = loaderPrivate;
++   OHNativeWindow *window = (OHNativeWindow *)dri2_surf->window;
++   if (window) {
++      int32_t winH = 0, winW = 0;
++      if (OH_NativeWindow_NativeWindowHandleOpt(window, GET_BUFFER_GEOMETRY, &winH, &winW) == 0 &&
++          winW > 0 && winH > 0) {
++         dri2_surf->base.Width = winW;
++         dri2_surf->base.Height = winH;
++      }
++   }
+ 
+    *x = *y = 0;
+    *w = dri2_surf->base.Width;
+    *h = dri2_surf->base.Height;
+ }
+ 
++static void
++ohos_swrast_put_image2(struct dri_drawable *draw, int op,
++                       int x, int y, int width, int height, int stride,
++                       char *data, void *loaderPrivate)
++{
++   struct dri2_egl_surface *dri2_surf = loaderPrivate;
++   OHNativeWindow *window = (OHNativeWindow *)dri2_surf->window;
++   if (!window || !data || width <= 0 || height <= 0) {
++      return;
++   }
++   OHNativeWindowBuffer *buffer = NULL;
++   int fenceFd = -1;
++   int32_t ret = OH_NativeWindow_NativeWindowRequestBuffer(window, &buffer, &fenceFd);
++   if (fenceFd >= 0) {
++      close(fenceFd);
++   }
++   if (ret != 0 || !buffer) {
++      return;
++   }
++   BufferHandle *handle = OH_NativeWindow_GetBufferHandleFromNative(buffer);
++   static int (*nativeMapFn)(void *, void **) = NULL;
++   static void *(*fromWinBufFn)(OHNativeWindowBuffer *) = NULL;
++   static int (*nativeUnmapFn)(void *) = NULL;
++   if (!nativeMapFn) {
++      void *symLib = dlopen("libnative_window.so", RTLD_NOW | RTLD_GLOBAL);
++      if (!symLib) {
++         symLib = dlopen("libnative_buffer.so", RTLD_NOW | RTLD_GLOBAL);
++      }
++      if (symLib) {
++         nativeMapFn = (int (*)(void *, void **))dlsym(symLib, "OH_NativeBuffer_Map");
++         fromWinBufFn = (void *(*)(OHNativeWindowBuffer *))dlsym(symLib, "OH_NativeBufferFromNativeWindowBuffer");
++         nativeUnmapFn = (int (*)(void *))dlsym(symLib, "OH_NativeBuffer_Unmap");
++      }
++   }
++   void *nativeBuf = NULL;
++   void *mappedAddr = NULL;
++   if (fromWinBufFn && nativeMapFn) {
++      nativeBuf = fromWinBufFn(buffer);
++      if (nativeBuf) {
++         nativeMapFn(nativeBuf, &mappedAddr);
++      }
++   }
++   if (handle && (mappedAddr || handle->virAddr)) {
++      uint8_t *src = (uint8_t *)data;
++      uint8_t *dst = (uint8_t *)(mappedAddr ? mappedAddr : handle->virAddr);
++      int copyWidth = width * 4;
++      if (copyWidth > handle->stride) {
++         copyWidth = handle->stride;
++      }
++      if (copyWidth > stride) {
++         copyWidth = stride;
++      }
++      for (int row = 0; row < height && (y + row) < handle->height; row++) {
++         int dstY = y + row;
++         if (dstY < 0) {
++            continue;
++         }
++         memcpy(dst + (size_t)dstY * handle->stride,
++                src + (size_t)(y + row) * stride, (size_t)copyWidth);
++      }
++   }
++   if (nativeBuf && nativeUnmapFn) {
++      nativeUnmapFn(nativeBuf);
++   }
++   Region region = { NULL, 0 };
++   ret = OH_NativeWindow_NativeWindowFlushBuffer(window, buffer, -1, region);
++   if (ret != 0) {
++      OH_NativeWindow_NativeWindowAbortBuffer(window, buffer);
++   }
++}
++
++static void
++ohos_swrast_put_image(struct dri_drawable *draw, int op,
++                      int x, int y, int width, int height,
++                      char *data, void *loaderPrivate)
++{
++   ohos_swrast_put_image2(draw, op, x, y, width, height, width * 4, data, loaderPrivate);
++}
++
++static void
++ohos_swrast_get_image(struct dri_drawable *read, int x, int y, int width, int height,
++                      char *data, void *loaderPrivate)
++{
++   return;
++}
++
++static void
++ohos_swrast_get_image2(struct dri_drawable *read, int x, int y, int width, int height,
++                       int stride, char *data, void *loaderPrivate)
++{
++   return;
++}
++
+ static const __DRIswrastLoaderExtension swrast_loader_extension = {
+-   .base = {__DRI_SWRAST_LOADER, 1},
++   .base = {__DRI_SWRAST_LOADER, 3},
+    .getDrawableInfo = ohos_drawable_info,
++   .putImage = ohos_swrast_put_image,
++   .getImage = ohos_swrast_get_image,
++   .putImage2 = ohos_swrast_put_image2,
++   .getImage2 = ohos_swrast_get_image2,
+ };
+ 
+ static unsigned
+@@ -300,16 +408,30 @@ dri2_initialize_ohos(_EGLDisplay *disp)
+    if (!dri2_dpy)
+       return EGL_FALSE;
+ 
+-   err = "DRI2: failed to load driver";
+-   if (!load_zink_kopper(disp))
++   err = "DRI2: failed to load swrast driver";
++   disp->Options.Zink = EGL_FALSE;
++   dri2_dpy->kopper = false;
++   dri2_dpy->kopper_without_modifiers = false;
++   dri2_dpy->driver_name = strdup("swrast");
++   if (!dri2_dpy->driver_name)
++      goto cleanup;
++   dri2_dpy->fd_render_gpu = -1;
++   dri2_dpy->fd_display_gpu = -1;
++   dri2_dpy->loader_extensions = image_loader_extensions;
++   if (!dri2_load_driver(disp)) {
++      err = "DRI2: failed to load swrast driver";
+       goto cleanup;
++   }
+ 
+    if (!dri2_create_screen(disp)) {
+-      err = "DRI2: failed to create screen";
++      err = "DRI2: failed to create swrast screen";
+       goto cleanup;
+    }
+ 
+    dri2_setup_screen(disp);
++   disp->Extensions.EXT_create_context_robustness = EGL_TRUE;
++   disp->Extensions.EXT_query_reset_notification_strategy = EGL_TRUE;
++   disp->RobustBufferAccess = EGL_TRUE;
+ 
+    /* Create configs *after* enabling extensions because presence of DRI
+     * driver extensions can affect the capabilities of EGLConfigs.
+diff --git a/third_party/mesa3d/src/egl/main/eglapi.c b/third_party/mesa3d/src/egl/main/eglapi.c
+index 7a15633ee7a..2c9a127cd75 100644
+--- a/third_party/mesa3d/src/egl/main/eglapi.c
++++ b/third_party/mesa3d/src/egl/main/eglapi.c
+@@ -921,7 +921,23 @@ eglCreateContext(EGLDisplay dpy, EGLConfig config, EGLContext share_list,
+       RETURN_EGL_ERROR(disp, EGL_BAD_MATCH, EGL_NO_CONTEXT);
+    }
+ 
+-   context = disp->Driver->CreateContext(disp, conf, share, attrib_list);
++   EGLint filtered_attrs[128];
++   const EGLint *use_attrib_list = attrib_list;
++   if (attrib_list) {
++      int n = 0;
++      for (int i = 0; i < 64 && attrib_list[i] != 0x3038 && attrib_list[i] != 0; i += 2) {
++         if (attrib_list[i] == 0x30BF || attrib_list[i] == 0x3138) {
++            continue;
++         }
++         if (n < 126) {
++            filtered_attrs[n++] = attrib_list[i];
++            filtered_attrs[n++] = attrib_list[i + 1];
++         }
++      }
++      filtered_attrs[n] = 0x3038;
++      use_attrib_list = filtered_attrs;
++   }
++   context = disp->Driver->CreateContext(disp, conf, share, use_attrib_list);
+    ret = (context) ? _eglLinkContext(context) : EGL_NO_CONTEXT;
+ 
+    RETURN_EGL_EVAL(disp, ret);
+diff --git a/third_party/mesa3d/src/gallium/frontends/dri/dri_util.c b/third_party/mesa3d/src/gallium/frontends/dri/dri_util.c
+index 887589192ee..487cd1d9558 100644
+--- a/third_party/mesa3d/src/gallium/frontends/dri/dri_util.c
++++ b/third_party/mesa3d/src/gallium/frontends/dri/dri_util.c
+@@ -41,6 +41,7 @@
+ 
+ #include <stdbool.h>
+ #include "dri_util.h"
++#include <stdio.h>
+ #include "dri_context.h"
+ #include "dri_screen.h"
+ #include "dri_drawable.h"

@@ -1,0 +1,12 @@
+diff --git a/base/startup/appspawn/nwebspawn.cfg b/base/startup/appspawn/nwebspawn.cfg
+--- a/base/startup/appspawn/nwebspawn.cfg
++++ b/base/startup/appspawn/nwebspawn.cfg
+@@ -36,7 +36,7 @@
+                 "option" : [
+                 ]
+             }],
+-            "start-mode" : "condition",
++            "start-mode" : "boot",
+             "sandbox" : 0,
+             "secon" : "u:r:nwebspawn:s0"
+         }

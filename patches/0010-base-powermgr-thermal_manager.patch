@@ -1,0 +1,17 @@
+diff --git a/base/powermgr/thermal_manager/services/native/src/thermal_action/action/action_soc/soc_action_base.cpp b/base/powermgr/thermal_manager/services/native/src/thermal_action/action/action_soc/soc_action_base.cpp
+index a1fbce9..d0f4de4 100644
+--- a/base/powermgr/thermal_manager/services/native/src/thermal_action/action/action_soc/soc_action_base.cpp
++++ b/base/powermgr/thermal_manager/services/native/src/thermal_action/action/action_soc/soc_action_base.cpp
+@@ -22,10 +22,10 @@
+ namespace OHOS {
+ namespace PowerMgr {
+ namespace {
+-#ifdef SOC_PERF_ENABLE
+-constexpr int32_t ACTION_TYPE_THERMAL_ID = 2;
+ constexpr int32_t ACTION_TYPE_CPU_ISOLATE_CMDID = 12361;
+ constexpr int32_t ACTION_TYPE_CPU_NONVIP_CMDID = 12362;
++#ifdef SOC_PERF_ENABLE
++constexpr int32_t ACTION_TYPE_THERMAL_ID = 2;
+ const std::string THERMAL_MSG = "thermal";
+ #endif
+ }

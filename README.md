@@ -1,53 +1,63 @@
-# qemu-arm64-linux-full 构建产物与变更备份
+# qemu-arm64-linux-full
 
-本目录保存 OpenHarmony-6.1-LTS 的 `qemu-arm64-linux-full` 产品在 Docker 中构建成功、QEMU 中启动验证的备份。
+OpenHarmony-6.1-LTS 的 `qemu-arm64-linux-full` 产品仓库（工程化改造中）。
 
-## 目录结构
+- 产品目录：`vendor/ohemu/qemu_arm64_full/`（标准 OpenHarmony vendor 产品结构）
+- 源码补丁：`patches/`（`patches/series` 有序列表，相对干净 OpenHarmony-6.1-LTS）
+- 辅助脚本：`scripts/`
+- 预编译物料：`vendor/ohemu/qemu_arm64_full/prebuilts/`
+- 构建产物镜像不在本仓库，存放于：`D:\oh-workspace\qemu-arm64-linux-full-images\images\`
 
-```text
-d:\oh-workspace\qemu-arm64-linux-full\
-├── README.md
-├── config\vendor_ohemu_qemu_arm64_full\   # 产品配置（config.json、ohos.build、hdf_config、preinstall、window_config 等）
-├── scripts\
-│   ├── setup_product.py / fix_full_components.py
-│   ├── run_full_qemu.ps1
-│   ├── stub_napi.cpp / stubs\             # NAPI stub 与 fake_vdi.z.so（多图层合成版）
-│   ├── fake_composer_vdi.cpp              # 假 display composer VDI（多图层 alpha 合成到 fb0）
-│   ├── inject_full.py                     # 最终镜像注入脚本（Mesa/stubs/zz 免锁屏/ArkWeb/hdc 参数等）
-│   ├── mesa_platform_ohos.c / mesa_eglapi.c   # Mesa 软件 GL 关键修改后源文件
-│   ├── web_config.xml / nwebspawn.cfg
-│   ├── zz_unlock_exec.sh / zz_unlock_exec.cfg / zz_dbg.cfg / zz_dev.para
-├── images\                               # 可启动镜像
-│   ├── Image / ramdisk.img / updater.img / eng_system.img
-│   └── system.img / vendor.img / userdata.img
-└── logs\
+## 当前状态
+
+### Phase 0（已完成）
+
+- 清理参考产品/厂商命名空间前缀（`pci-`/`pci_`/`com.pci`/`pci-th-`/`pci_th_` 等 → `zz_`），脚本/配置/状态文件/服务统一为 `zz_` 命名；
+- 移除 Pi Desktop App 及产物，`userdata.img` 为无业务 App 的干净镜像；
+- 重新构建并验证：系统启动、无锁屏（`zz_unlock_exec`，`zz_screenlock.state apply=ok`）、无 `SystemUI-ScreenLock.hap`、`nwebspawn`、Mesa 软件 EGL（`eglInitialize ok=1`）、hdc TCP 5555 正常。
+
+### Phase 1（已初步落地）
+
+- 产品目录已迁移到 `vendor/ohemu/qemu_arm64_full/`，并同步当前最新产品配置（含 `com.ohos.arkwebcore` 预装）。
+- 已从当前可用源码树导出 **43 个补丁** 到 `patches/`，覆盖 42 个项目/主题（见 `patches/README.txt` 与 `patches/series`），包括：
+  - 真免锁屏（`applications/standard/hap`、`base/theme/screenlock_mgr`）
+  - ArkWeb / WebView / AppKit / 图形栈 / 窗口/组件等适配补丁
+  - Mesa `platform_ohos.c`/`eglapi.c` 修改
+  - nwebspawn `start-mode: boot` 补丁（`0013b-base-startup-appspawn-nwebspawn.patch`）
+  - hdc TCP 参数、设备分区/rootfs 配置、kernel 配置等
+- 预编译物料已归集到产品 `prebuilts/`：Mesa 软件 GL（5 个 `.so`）、缺失 NDK 桩（`sdk_libs`）、NAPI stubs、fake VDI、`libuv.so`。
+- 产品注入类配置已放入产品目录：`etc/zz/zz_unlock_exec.sh`、`etc/param/zz_dev.para`、`etc/web/web_config.xml`、`init/zz_unlock_exec.cfg`、`init/zz_dbg.cfg`。
+- 新增准备脚本：
+  - `scripts/apply_patches.sh <OpenHarmony-6.1-LTS> [--check]`
+  - `scripts/prepare.sh <OpenHarmony-6.1-LTS> [--force]`
+
+### 后续阶段（见知识库方案文档）
+
+`D:\knowledge-base\oh-workspace\qemu-arm64-linux-full\产品仓库工程改造.md`
+
+- Phase 2：将 `inject_full.py` 的 debugfs 注入迁移为产品 GN `ohos_prebuilt_*` 安装目标；
+- Phase 3：`scripts/build_mesa.sh` / `scripts/build.sh` / `scripts/verify.sh` 完整入口；
+- Phase 4：从干净 OpenHarmony-6.1-LTS 端到端验证；
+- Phase 5：发布与交接。
+
+## 快速使用（Phase 1 准备部分）
+
+```bash
+# 1. 拉取干净 OpenHarmony-6.1-LTS
+# 2. 复制产品目录并应用补丁
+./scripts/prepare.sh /path/to/OpenHarmony-6.1-LTS
+
+# 仅检查补丁是否可应用：
+./scripts/apply_patches.sh /path/to/OpenHarmony-6.1-LTS --check
+
+# 3. 在 OpenHarmony 源码树内执行产品构建（阶段 2/3 完成后提供封装 build.sh）
+cd /path/to/OpenHarmony-6.1-LTS
+./build.sh --product-name qemu-arm64-linux-full ...
 ```
 
-## 当前能力（系统侧，不包含任何 Pi Desktop App）
+## 关键设计
 
-- `qemu-arm64-linux-full` 构建成功（`ninja images` 通过）。
-- **真免锁屏（`zz_` 命名空间）**：无 `SystemUI-ScreenLock.hap`；`zz_unlock_exec` init 服务以 `/system/bin/sh /system/etc/zz/zz_unlock_exec.sh` 运行；`/data/local/tmp/zz_screenlock.state` 应为 `mode=no-timeout-lock timeout_ms=2147483647 apply=ok ts=<epochMs>`；`/data/local/tmp/zz_unlocked.ts` 持续刷新；`/system/bin/sh` 已由 `mksh` 补回。
-- **ArkWeb**：`appspawn_support_nweb=true`、`ace_engine_feature_enable_web=true`、`web:webview`、`com.ohos.arkwebcore` 已安装；`nwebspawn.cfg` 的 `start-mode` 改为 `boot`；`libappkit_native.z.so` 支持 `persist.sys.appfreeze.disable=1` 跳过 TCG 慢加载导致的 `THREAD_BLOCK_6S`。
-- **Mesa 软件 EGL/GLES**：从源码树 `third_party/mesa3d` 编译 softpipe 栈注入 `/system/lib64/`：`libEGL_impl.so`、`libgallium-25.0.1.so`、`libGLESv1/2/3_impl.so`。
-  - `platform_ohos.c`：强制 swrast（禁 zink/kopper）；`__DRI_SWRAST_LOADER` v3；`ohos_drawable_info` 动态查询 native window geometry；`putImage2` 用 `OH_NativeBuffer_Map` 映射 SurfaceBuffer 后拷贝并 Flush；强制 `EXT_create_context_robustness`。
-  - `eglapi.c`：过滤 Chromium 传入的 `EGL_CONTEXT_OPENGL_ROBUST_ACCESS_EXT(0x30BF)` / `RESET_NOTIFICATION_STRATEGY_EXT(0x3138)` 属性。
-  - **不要**注入 SDK stub `libnative_window.so`。
-- **假 VDI**：`fake_composer_vdi.cpp` 将 `g_client` 与所有 `g_layers` 按 zorder alpha 合成到 `/dev/graphics/fb0`。
-- **hdc**：TCP 5555（`hostfwd tcp:127.0.0.1:5555-:5555`）。
-
-## 关键源码修改（相对原始 sync / 容器 `ohos_src_vol`）
-
-- 原首版：`vendor/ohemu/qemu_arm64_full/config.json`、2d_graphics/render_service CPU raster 路径、display buffer/gralloc/init 配置、NAPI stubs。
-- 本轮保留：`applications/standard/hap/BUILD.gn` 去 `screenLock_hap`；`screenlock_system_ability.cpp` 默认未锁屏；ArkWeb 配置（`web:webview`、`appspawn_support_nweb`、`ace_engine_feature_enable_web`、`install_list.json` 加 `com.ohos.arkwebcore`）；hdc 参数改 TCP；`watchdog.cpp` 增加 `persist.sys.appfreeze.disable`；`nweb_config_helper.cpp` 增加 `persist.web.extra_args`；`nwebspawn.cfg` start-mode boot；Mesa `platform_ohos.c`/`eglapi.c`；`fake_composer_vdi.cpp`。
-- 注入文件：`inject_full.py`（system/vendor 注入 Mesa、stubs、SDK NDK 桩、zz 免锁屏脚本与 init cfg、web config、libappkit_native、install_list 等）。
-
-## Phase 0 重新构建/验证（2027-01-01）
-
-- 清理并重新构建最终镜像（`ninja images` rc=0）：`system.img`/`vendor.img` 重新注入新的 `zz_` 免锁屏文件（无 `/system/etc/pci`、无 `zz_pci_unlock.cfg`）；`userdata.img` 为干净 4G 镜像（无任何业务 App/payload）。
-- 启动验证：`sh /system/etc/zz/zz_unlock_exec.sh` 运行；`/data/local/tmp/zz_screenlock.state` = `mode=no-timeout-lock timeout_ms=2147483647 apply=ok`；`zz_unlocked.ts` 刷新；无 `SystemUI-ScreenLock.hap`；`nwebspawn`/`systemui`/`launcher` 存活；`top.fellow99.pi.PiDesktopArk` 不存在；Mesa 测试 `eglInitialize ok=1`；截图 `images\screen_phase0.png`（无锁屏）。
-
-## 已知残留 / 注意
-
-- `bootevent.boot.completed` 在本产品未置位 → `nwebspawn` 手动 `start-mode: boot` 补丁必须保留。
-- 暂无 `pi-desktop-ark` App 及 payload；`userdata.img` 为干净/无该 App 的镜像。
-- `D:\oh-workspace\OpenHarmony-6.1-LTS\out_slow_backup` 残留无法删除文件不影响构建。
+- 产品配置与上游源码修改分离：`vendor/ohemu/qemu_arm64_full/` 与 `patches/`；
+- 所有预编译物料可追溯，后续提供 `scripts/build_mesa.sh`/stub 构建脚本与校验和；
+- 后续目标是消除 debugfs 事后注入，全部由 GN 产品安装目标进入 `system.img`/`vendor.img`；
+- 不包含 Pi Desktop App；业务 HAP 由独立流程安装。

@@ -1,0 +1,12 @@
+diff --git a/foundation/resourceschedule/background_task_mgr/services/continuous_task/src/bg_continuous_task_dumper.cpp b/foundation/resourceschedule/background_task_mgr/services/continuous_task/src/bg_continuous_task_dumper.cpp
+index d48d21fb..7091c3ca 100644
+--- a/foundation/resourceschedule/background_task_mgr/services/continuous_task/src/bg_continuous_task_dumper.cpp
++++ b/foundation/resourceschedule/background_task_mgr/services/continuous_task/src/bg_continuous_task_dumper.cpp
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+  */
+ 
++#include <sstream>
+ #include "background_mode.h"
+ #include "bg_continuous_task_dumper.h"
+ #include "bg_continuous_task_mgr.h"

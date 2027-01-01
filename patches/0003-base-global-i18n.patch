@@ -1,0 +1,13 @@
+diff --git a/base/global/i18n/frameworks/intl/BUILD.gn b/base/global/i18n/frameworks/intl/BUILD.gn
+index 575abd82..cd5fdc36 100644
+--- a/base/global/i18n/frameworks/intl/BUILD.gn
++++ b/base/global/i18n/frameworks/intl/BUILD.gn
+@@ -47,6 +47,8 @@ ohos_shared_library("preferred_language") {
+   deps = [ "//base/global/i18n/frameworks/intl:intl_util" ]
+   external_deps = [
+     "hilog:libhilog",
++    "icu:shared_icui18n",
++    "icu:shared_icuuc",
+     "init:libbegetutil",
+   ]
+   if (i18n_support_app_preferred_language) {
